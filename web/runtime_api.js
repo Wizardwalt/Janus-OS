@@ -25,7 +25,7 @@ function normalizeRuntimeBaseUrl(value, pageOrigin) {
     throw new Error('HTTP is permitted only for localhost or loopback development runtimes.');
   }
 
-  return `${parsed.origin}${parsed.pathname.replace(/\\/+$/, '')}`;
+  return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
 }
 
 class JanusRuntimeApi {
