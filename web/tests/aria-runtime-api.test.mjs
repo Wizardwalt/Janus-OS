@@ -39,8 +39,9 @@ function createRuntime({ token = null, savedUrl = 'https://runtime.example/api' 
     Date,
     Math,
     URLSearchParams,
+    URL,
   });
-  return { client: window.janusRuntime, calls };
+  return { client: window.janusRuntime, calls, sessionValues, values };
 }
 
 test('live Aria chat uses the authenticated runtime API and forwards cancellation', async () => {
@@ -78,4 +79,44 @@ test('private Aria context is disabled by default and no auth header is sent wit
   assert.equal(calls[0].options.headers.Authorization, undefined);
   assert.equal(JSON.parse(calls[0].options.body).include_private_context, false);
   assert.equal(JSON.parse(calls[0].options.body).request_id, 'request-uuid-test');
+});
+
+test('runtime URL rejects remote cleartext and URL credential/query injection', () => {
+  const { client } = createRuntime();
+
+  assert.throws(() => client.setBaseUrl('http://runtime.example/api'), /localhost or loopback/);
+  assert.throws(() => client.setBaseUrl('https://user:pass@runtime.example/api'), /credentials/);
+  assert.throws(() => client.setBaseUrl('https://runtime.example/api?token=secret'), /query parameters/);
+  assert.throws(() => client.setBaseUrl('https://runtime.example/api#fragment'), /fragments/);
+  assert.throws(() => client.setBaseUrl('javascript:alert(1)'), /HTTPS/);
+  assert.equal(client.baseUrl, 'https://runtime.example/api');
+});
+
+test('loopback HTTP remains available for local development', () => {
+  const { client } = createRuntime();
+
+  assert.equal(client.setBaseUrl('http://127.0.0.1:8080/api/'), 'http://127.0.0.1:8080/api');
+  assert.equal(client.setBaseUrl('http://[::1]:8080/api/'), 'http://[::1]:8080/api');
+});
+
+test('changing the runtime endpoint clears the old bearer token before requests', async () => {
+  const { client, calls, sessionValues } = createRuntime({ token: 'old-runtime-token' });
+
+  client.setBaseUrl('https://another-runtime.example/api');
+  await client.ariaChat('conversation-3', 'do not forward the old token');
+
+  assert.equal(calls[0].url, 'https://another-runtime.example/api/aria/chat');
+  assert.equal(calls[0].options.headers.Authorization, undefined);
+  assert.equal(sessionValues.has('janus.sessionToken'), false);
+});
+
+test('an unsafe saved runtime URL falls back to same-origin and discards its session', () => {
+  const { client, sessionValues, values } = createRuntime({
+    token: 'unsafe-runtime-token',
+    savedUrl: 'http://runtime.example/api',
+  });
+
+  assert.equal(client.baseUrl, 'https://janus.example/api');
+  assert.equal(sessionValues.has('janus.sessionToken'), false);
+  assert.equal(values.get('janus.runtimeUrl'), 'https://janus.example/api');
 });
