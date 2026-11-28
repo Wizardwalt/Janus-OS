@@ -83,7 +83,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN || github.token }}
           repository: Wizardwalt/OmniVault-Android
-          ref: 4e2a475859038f3063fc7778750ea965ee6ecdcb
+          ref: bc636278ce4b7c0ab6acd0ea3e62272c1de11330
           path: verify/omnivault-pr27
 
       - name: "Check out OmniVault PR #28"
@@ -91,7 +91,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN || github.token }}
           repository: Wizardwalt/OmniVault-Android
-          ref: 8bfbfb6c2ae506c7e84ec77871976fa63246bd16
+          ref: 7074c983f4e8fee5c01605b859e72884c1620ec5
           path: verify/omnivault-pr28
 
       - name: "Check out OmniVault PR #29"
@@ -151,7 +151,7 @@ jobs:
             home_ready=0
             for attempt in $(seq 1 60); do
               timeout 5 adb shell dumpsys window windows > /tmp/omnivault-boot-windows.txt 2>&1 || true
-              if grep -E 'mCurrentFocus=Window\\{|imeLayeringTarget in display#[[:space:]]*[0-9]+ Window\\{' /tmp/omnivault-boot-windows.txt | grep -Fq 'com.android.launcher3'; then
+              if grep -E 'mCurrentFocus=Window|imeLayeringTarget in display#[[:space:]]*[0-9]+ Window' /tmp/omnivault-boot-windows.txt | grep -Fq 'com.android.launcher3'; then
                 home_ready=1
                 break
               fi
@@ -189,7 +189,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN || github.token }}
           repository: Wizardwalt/janus-community
-          ref: f5c3550b9e61ee5c7c5787784362211978a5e61f
+          ref: 32f09a841b942708f55ae17118faad51081fecd2
           path: verify/community-pr26
 
       - name: "Check out Janus Community PR #27"
@@ -213,7 +213,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN || github.token }}
           repository: Wizardwalt/multicolored-hat-society
-          ref: f819221d11bdff9fe89079dafd116a2c3940938e
+          ref: 612803ed0ff6360c76704425172b68b902131c08
           path: verify/society-pr26
 
       - name: Set up Rust stable
