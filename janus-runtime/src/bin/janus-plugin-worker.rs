@@ -212,7 +212,18 @@ fn install_worker_seccomp_filter() -> Result<()> {
 fn apply_resource_limits() -> Result<()> {
     // If the supervising runtime exits unexpectedly, the kernel terminates this
     // worker too. Re-check the parent after prctl to close the registration race.
+    // The supervisor passes its PID through the private worker environment.
+    // This also detects a supervisor that exited before the worker reached prctl,
+    // including the otherwise ambiguous case where the worker was reparented to PID 1.
+    let expected_parent_pid = std::env::var("JANUS_EXPECTED_PARENT_PID")
+        .context("expected supervisor PID was not supplied")?
+        .parse::<libc::pid_t>()
+        .context("expected supervisor PID is invalid")?;
     let parent_pid = unsafe { libc::getppid() };
+    anyhow::ensure!(
+        expected_parent_pid > 0 && parent_pid == expected_parent_pid,
+        "plugin worker was not started by its expected supervisor"
+    );
     let parent_death_status = unsafe {
         libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL, 0, 0, 0)
     };
@@ -222,7 +233,7 @@ fn apply_resource_limits() -> Result<()> {
         std::io::Error::last_os_error()
     );
     anyhow::ensure!(
-        unsafe { libc::getppid() } == parent_pid,
+        unsafe { libc::getppid() } == expected_parent_pid,
         "worker parent exited before the parent-death signal was armed"
     );
 
@@ -414,6 +425,7 @@ mod tests {
         let output = Command::new(executable)
             .args(["--exact", "tests::seccomp_probe_child", "--nocapture"])
             .env(SECCOMP_CHILD_ENV, "1")
+            .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
             .output()
             .expect("launch isolated seccomp probe process");
         assert!(
@@ -477,6 +489,7 @@ mod tests {
         let output = Command::new(executable)
             .args(["--exact", "tests::resource_limits_probe_child", "--nocapture"])
             .env(RESOURCE_CHILD_ENV, "1")
+            .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
             .output()
             .expect("launch isolated resource-limit probe process");
         assert!(
