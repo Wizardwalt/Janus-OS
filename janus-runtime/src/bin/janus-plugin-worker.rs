@@ -1,6 +1,6 @@
 //! One-request Lua worker. The parent supplies source/arguments over stdin
 //! and receives one JSON response over stdout. No Janus capability IPC is exposed;
-//! the worker still runs under the service account and is not a full OS sandbox.
+//! A parent-death signal prevents orphaning if the runtime exits; the worker still runs under the service account and is not a full OS sandbox.
 
 #[path = "../lua.rs"]
 mod lua;
@@ -210,6 +210,22 @@ fn install_worker_seccomp_filter() -> Result<()> {
 /// and this is not a complete namespace, filesystem, or separate-UID sandbox.
 #[cfg(any(target_os = "linux", target_os = "android"))]
 fn apply_resource_limits() -> Result<()> {
+    // If the supervising runtime exits unexpectedly, the kernel terminates this
+    // worker too. Re-check the parent after prctl to close the registration race.
+    let parent_pid = unsafe { libc::getppid() };
+    let parent_death_status = unsafe {
+        libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL, 0, 0, 0)
+    };
+    anyhow::ensure!(
+        parent_death_status == 0,
+        "setting worker parent-death signal failed: {}",
+        std::io::Error::last_os_error()
+    );
+    anyhow::ensure!(
+        unsafe { libc::getppid() } == parent_pid,
+        "worker parent exited before the parent-death signal was armed"
+    );
+
     fn lower_limit(resource: libc::c_int, desired: libc::rlim_t, name: &str) -> Result<()> {
         let mut current = std::mem::MaybeUninit::<libc::rlimit>::uninit();
         let read_status = unsafe { libc::getrlimit(resource as _, current.as_mut_ptr()) };
@@ -436,7 +452,19 @@ mod tests {
             assert!(current_limit(libc::RLIMIT_FSIZE as libc::c_int) <= 1024 * 1024);
             assert_eq!(current_limit(libc::RLIMIT_CORE as libc::c_int), 0);
 
-            // PR_GET_DUMPABLE = 3; PR_GET_NO_NEW_PRIVS = 39.
+            // PR_GET_PDEATHSIG = 2; PR_GET_DUMPABLE = 3; PR_GET_NO_NEW_PRIVS = 39.
+            let mut parent_death_signal = 0;
+            assert_eq!(
+                libc::prctl(
+                    libc::PR_GET_PDEATHSIG,
+                    &mut parent_death_signal as *mut libc::c_int,
+                    0,
+                    0,
+                    0
+                ),
+                0
+            );
+            assert_eq!(parent_death_signal, libc::SIGKILL);
             assert_eq!(libc::prctl(3, 0, 0, 0, 0), 0);
             assert_eq!(libc::prctl(39, 0, 0, 0, 0), 1);
         }
