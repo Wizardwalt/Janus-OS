@@ -2,21 +2,63 @@
    treating browser WebSocket output as proof that an operation ran. */
 'use strict';
 
+function normalizeRuntimeBaseUrl(value, pageOrigin) {
+  const candidate = typeof value === 'string' ? value.trim() : '';
+  if (!candidate) throw new Error('Runtime URL is required.');
+
+  let parsed;
+  try {
+    parsed = new URL(candidate, pageOrigin);
+  } catch (_) {
+    throw new Error('Runtime URL must be a valid absolute URL or same-origin path.');
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('Runtime URL must use HTTPS.');
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error('Runtime URL cannot contain credentials, query parameters, or fragments.');
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  const loopback = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+  if (parsed.protocol === 'http:' && !loopback) {
+    throw new Error('HTTP is permitted only for localhost or loopback development runtimes.');
+  }
+
+  return `${parsed.origin}${parsed.pathname.replace(/\\/+$/, '')}`;
+}
+
 class JanusRuntimeApi {
   constructor() {
     const savedUrl = localStorage.getItem('janus.runtimeUrl');
     // Migrate the old localhost default: in hosted browsers, localhost refers
     // to the operator's device, not the Janus server. /api is same-origin.
-    this.baseUrl = !savedUrl || savedUrl === 'http://localhost:8080'
-      ? `${window.location.origin}/api`
-      : savedUrl;
+    const fallbackUrl = `${window.location.origin}/api`;
+    const legacyLocalhost = savedUrl === 'http://localhost:8080';
+    const candidate = !savedUrl || legacyLocalhost ? fallbackUrl : savedUrl;
+    let discardSession = legacyLocalhost;
+    try {
+      this.baseUrl = normalizeRuntimeBaseUrl(candidate, window.location.origin);
+    } catch (_) {
+      this.baseUrl = normalizeRuntimeBaseUrl(fallbackUrl, window.location.origin);
+      discardSession = true;
+    }
+    if (discardSession) sessionStorage.removeItem('janus.sessionToken');
     if (this.baseUrl !== savedUrl) localStorage.setItem('janus.runtimeUrl', this.baseUrl);
     this.token = sessionStorage.getItem('janus.sessionToken') || null;
   }
 
   setBaseUrl(url) {
-    this.baseUrl = url.replace(/\/$/, '');
+    const nextUrl = normalizeRuntimeBaseUrl(url, window.location.origin);
+    if (nextUrl !== this.baseUrl) {
+      // A bearer token is scoped to the configured runtime. Never forward it
+      // to a different host or API path after the operator changes endpoints.
+      this.token = null;
+      sessionStorage.removeItem('janus.sessionToken');
+    }
+    this.baseUrl = nextUrl;
     localStorage.setItem('janus.runtimeUrl', this.baseUrl);
+    return this.baseUrl;
   }
 
   hasSession() { return Boolean(this.token); }
