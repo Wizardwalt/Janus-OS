@@ -4,6 +4,7 @@ use std::process::{Command, ExitStatus, Stdio};
 
 fn invoke_worker(request: &Value) -> (ExitStatus, Value) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_janus-plugin-worker"))
+        .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
