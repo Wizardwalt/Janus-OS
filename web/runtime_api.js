@@ -66,7 +66,7 @@ class JanusRuntimeApi {
   async request(path, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
-    const response = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
+    const response = await fetch(`${this.baseUrl}${path}`, { ...options, headers, redirect: 'error' });
     const body = await response.json().catch(() => ({ status: 'error', error: 'Invalid runtime response' }));
     if (!response.ok || body.status === 'error') {
       const error = new Error(body.error || `Runtime request failed (${response.status})`);
