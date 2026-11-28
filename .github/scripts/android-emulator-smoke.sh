@@ -58,6 +58,9 @@ timeout 30 adb logcat -d -t 10000 > test-results/emulator-logcat.txt 2>&1 || tru
 
 # A live PID and a resumed Activity can still be the Android starting splash
 # window. Require the actual Janus view hierarchy to be drawn before passing.
+# Preserve a visual artifact as well as the accessibility hierarchy. On TCG
+# runners, uiautomator can time out while the app window is already visible.
+timeout 30 adb exec-out screencap -p > test-results/janus-screen.png 2> test-results/screencap.txt || true
 ui_ready=0
 for attempt in $(seq 1 12); do
   timeout 12 adb shell uiautomator dump --compressed /sdcard/janus-window.xml \
