@@ -108,7 +108,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN }}
           repository: Wizardwalt/OmniVault-Android
-          ref: 201ce5795e8a189b8aeabc416cebff74e3646f22
+          ref: 69fa63a90300d0f38554f9884fe9174977c90455
           path: verify/omnivault-pr29
 
       - name: Set up JDK 17
@@ -207,7 +207,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN }}
           repository: Wizardwalt/janus-community
-          ref: 32f09a841b942708f55ae17118faad51081fecd2
+          ref: dc7e1db5ba12ab4018c3eab9140aa040b11e98c1
           path: verify/community-pr26
 
       - name: "Check out Janus Community PR #27"
@@ -231,7 +231,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN }}
           repository: Wizardwalt/multicolored-hat-society
-          ref: 612803ed0ff6360c76704425172b68b902131c08
+          ref: f717344da48164124acae12a2163f3474fc109d6
           path: verify/society-pr26
 
       - name: Set up Rust stable
