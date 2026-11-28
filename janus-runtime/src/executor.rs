@@ -226,6 +226,7 @@ impl PluginExecutor {
         let mut command = Command::new(&worker_path);
         command
             .env_clear()
+            .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
