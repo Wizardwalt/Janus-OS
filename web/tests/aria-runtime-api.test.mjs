@@ -70,6 +70,15 @@ test('live Aria chat uses the authenticated runtime API and forwards cancellatio
   });
 });
 
+test('authenticated runtime requests refuse redirects', async () => {
+  const { client, calls } = createRuntime({ token: 'redirect-bound-token' });
+
+  await client.ariaChat('conversation-redirect', 'do not follow a redirect');
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].options.redirect, 'error');
+});
+
 test('private Aria context is disabled by default and no auth header is sent without a session', async () => {
   const { client, calls } = createRuntime();
 
