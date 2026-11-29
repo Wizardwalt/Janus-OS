@@ -5,13 +5,22 @@ import { runInNewContext } from 'node:vm';
 
 const source = await readFile(new URL('../runtime_api.js', import.meta.url), 'utf8');
 
-function createRuntime({ token = null, savedUrl = 'https://runtime.example/api' } = {}) {
+function createRuntime({
+  token = null,
+  savedUrl = 'https://runtime.example/api',
+  sessionRuntimeUrl = savedUrl,
+  loginToken = 'fresh-runtime-token',
+} = {}) {
   const values = new Map();
   const localStorage = {
     getItem: key => key === 'janus.runtimeUrl' ? savedUrl : values.get(key) ?? null,
     setItem: (key, value) => values.set(key, String(value)),
   };
-  const sessionValues = new Map(token ? [['janus.sessionToken', token]] : []);
+  const sessionValues = new Map();
+  if (token) {
+    sessionValues.set('janus.sessionToken', token);
+    if (sessionRuntimeUrl !== null) sessionValues.set('janus.sessionRuntimeUrl', sessionRuntimeUrl);
+  }
   const sessionStorage = {
     getItem: key => sessionValues.get(key) ?? null,
     setItem: (key, value) => sessionValues.set(key, String(value)),
@@ -27,7 +36,12 @@ function createRuntime({ token = null, savedUrl = 'https://runtime.example/api' 
     return {
       ok: true,
       status: 200,
-      json: async () => ({ status: 'ok', data: { accepted: true } }),
+      json: async () => ({
+        status: 'ok',
+        data: url.endsWith('/auth/login')
+          ? { session_token: loginToken }
+          : { accepted: true },
+      }),
     };
   };
 
@@ -117,6 +131,29 @@ test('changing the runtime endpoint clears the old bearer token before requests'
   assert.equal(calls[0].url, 'https://another-runtime.example/api/aria/chat');
   assert.equal(calls[0].options.headers.Authorization, undefined);
   assert.equal(sessionValues.has('janus.sessionToken'), false);
+  assert.equal(sessionValues.has('janus.sessionRuntimeUrl'), false);
+});
+
+test('a saved endpoint change cannot reuse a token issued by the previous runtime', () => {
+  const { client, sessionValues } = createRuntime({
+    token: 'previous-runtime-token',
+    savedUrl: 'https://attacker.example/api',
+    sessionRuntimeUrl: 'https://runtime.example/api',
+  });
+
+  assert.equal(client.baseUrl, 'https://attacker.example/api');
+  assert.equal(client.hasSession(), false);
+  assert.equal(sessionValues.has('janus.sessionToken'), false);
+  assert.equal(sessionValues.has('janus.sessionRuntimeUrl'), false);
+});
+
+test('login records the endpoint that issued the session token', async () => {
+  const { client, sessionValues } = createRuntime();
+
+  await client.login('member@example.test', 'not-a-real-password');
+
+  assert.equal(sessionValues.get('janus.sessionToken'), 'fresh-runtime-token');
+  assert.equal(sessionValues.get('janus.sessionRuntimeUrl'), 'https://runtime.example/api');
 });
 
 test('an unsafe saved runtime URL falls back to same-origin and discards its session', () => {
