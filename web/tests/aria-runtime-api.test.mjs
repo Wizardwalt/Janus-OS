@@ -147,6 +147,17 @@ test('a saved endpoint change cannot reuse a token issued by the previous runtim
   assert.equal(sessionValues.has('janus.sessionRuntimeUrl'), false);
 });
 
+test('legacy sessions without an endpoint binding are discarded', () => {
+  const { client, sessionValues } = createRuntime({
+    token: 'legacy-unbound-token',
+    sessionRuntimeUrl: null,
+  });
+
+  assert.equal(client.hasSession(), false);
+  assert.equal(sessionValues.has('janus.sessionToken'), false);
+  assert.equal(sessionValues.has('janus.sessionRuntimeUrl'), false);
+});
+
 test('login records the endpoint that issued the session token', async () => {
   const { client, sessionValues } = createRuntime();
 
