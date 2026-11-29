@@ -500,4 +500,25 @@ mod tests {
         );
     }
 
+
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[test]
+    fn worker_rejects_an_unexpected_supervisor_pid() {
+        let executable = std::env::current_exe().expect("test executable path");
+        let wrong_parent_pid = (std::process::id() as libc::pid_t).saturating_add(1);
+        let output = Command::new(executable)
+            .args(["--exact", "tests::resource_limits_probe_child", "--nocapture"])
+            .env(RESOURCE_CHILD_ENV, "1")
+            .env("JANUS_EXPECTED_PARENT_PID", wrong_parent_pid.to_string())
+            .output()
+            .expect("launch worker with an intentionally mismatched supervisor PID");
+
+        assert!(!output.status.success(), "worker must reject a mismatched supervisor PID");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains("plugin worker was not started by its expected supervisor"),
+            "unexpected-parent rejection was not the reason for failure: {stderr}"
+        );
+    }
+
 }
