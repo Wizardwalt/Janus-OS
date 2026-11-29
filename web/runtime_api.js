@@ -45,7 +45,16 @@ class JanusRuntimeApi {
     }
     if (discardSession) sessionStorage.removeItem('janus.sessionToken');
     if (this.baseUrl !== savedUrl) localStorage.setItem('janus.runtimeUrl', this.baseUrl);
-    this.token = sessionStorage.getItem('janus.sessionToken') || null;
+
+    // A session token is valid only for the exact normalized runtime that
+    // issued it. This also invalidates legacy tokens without an endpoint binding.
+    const storedToken = sessionStorage.getItem('janus.sessionToken');
+    const storedRuntime = sessionStorage.getItem('janus.sessionRuntimeUrl');
+    if (!storedToken || storedRuntime !== this.baseUrl) {
+      sessionStorage.removeItem('janus.sessionToken');
+      sessionStorage.removeItem('janus.sessionRuntimeUrl');
+    }
+    this.token = storedToken && storedRuntime === this.baseUrl ? storedToken : null;
   }
 
   setBaseUrl(url) {
@@ -55,6 +64,7 @@ class JanusRuntimeApi {
       // to a different host or API path after the operator changes endpoints.
       this.token = null;
       sessionStorage.removeItem('janus.sessionToken');
+      sessionStorage.removeItem('janus.sessionRuntimeUrl');
     }
     this.baseUrl = nextUrl;
     localStorage.setItem('janus.runtimeUrl', this.baseUrl);
@@ -88,6 +98,7 @@ class JanusRuntimeApi {
     });
     this.token = session.session_token;
     sessionStorage.setItem('janus.sessionToken', this.token);
+    sessionStorage.setItem('janus.sessionRuntimeUrl', this.baseUrl);
     return session;
   }
 
@@ -95,6 +106,7 @@ class JanusRuntimeApi {
     if (this.token) await this.request('/auth/logout', { method: 'POST' });
     this.token = null;
     sessionStorage.removeItem('janus.sessionToken');
+    sessionStorage.removeItem('janus.sessionRuntimeUrl');
   }
 
   me() { return this.request('/auth/me'); }
