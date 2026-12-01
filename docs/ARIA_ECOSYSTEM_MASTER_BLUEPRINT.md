@@ -180,15 +180,15 @@ Never promote a status without evidence.
 
 | ID | Action | Priority | Status |
 |---|---|---:|---|
-| AEC-001 | Inspect Janus-OS branches, PRs and latest CI evidence | Critical | Not started |
+| AEC-001 | Inspect Janus-OS branches, PRs and latest CI evidence | Critical | In progress; PR #74 exact-head checks recorded below |
 | AEC-002 | Compare Janus-OS and Janus-Omega-OS | High | Not started |
-| AEC-003 | Audit OmniVault encryption, keys and recovery | Critical | Not started |
-| AEC-004 | Inspect community projects and security posture | High | Not started |
+| AEC-003 | Audit OmniVault encryption, keys and recovery | Critical | In progress; preservation hardening and scoped sharing PRs open; full audit pending |
+| AEC-004 | Inspect community projects and security posture | High | In progress; privacy, OIDC and CORS changes open; hosted backend verification blocked |
 | AEC-005 | Identify key-vault-hunter purpose and risks | Medium | Not started |
 | AEC-006 | Re-establish MoneyFinder Replit access | Critical | Blocked pending lookup |
-| AEC-007 | Draft Aria Nexus product and architecture specification | High | Not started |
-| AEC-008 | Define Aria Connect interfaces and authorization model | High | Not started |
-| AEC-009 | Create central decision, risk and test evidence registers | High | Not started |
+| AEC-007 | Draft Aria Nexus product and architecture specification | High | In progress; live app exists, product/spec audit incomplete |
+| AEC-008 | Define Aria Connect interfaces and authorization model | High | In progress; integration hub is not yet proof of a shared backend |
+| AEC-009 | Create central decision, risk and test evidence registers | High | In progress; this blueprint is the initial register, coverage incomplete |
 
 ## 8. Definition of done
 
@@ -204,3 +204,63 @@ A project is not complete because a prompt was submitted, a prototype renders, o
 ---
 
 **ARIA ECOSYSTEM — Intelligence without boundaries.**
+
+
+## 9. Operational evidence snapshot — 2026-12-01
+
+This is a point-in-time evidence record, not a declaration that the ecosystem is complete. PRs remain drafts until their own acceptance criteria pass.
+
+### Live application and deployment
+
+- **Aria Nexus** — AppDeploy app ID `aria-nexus-ei60dk`; live URL https://aria-nexus-ei60dk.v2.appdeploy.ai/. Latest inspected deployment state: `ready`. QA snapshot reported zero frontend, backend and network errors. The source snapshot version was `1796137056147`; latest app-change timestamp was `2026-12-01T14:57:36.245Z`.
+- The inspected traffic records for Nov 29 and Nov 30 showed zero views. This is not a functional defect verdict, but it means adoption/usage has not been demonstrated by those records.
+- The Integration Hub contains a provider/service catalog and local browser storage for status records. A user-selected “Connected” status is not proof of authentication or a live API connection. No live provider connection health was verified in this audit.
+- The AppDeploy account inspection exposed Aria Nexus only. This is not evidence that other projects do not exist or are offline.
+
+### Repository and pull-request evidence
+
+| Workstream | Evidence at this snapshot | What remains unproven |
+|---|---|---|
+| Janus OS / Aria runtime | PR #74: https://github.com/Wizardwalt/Janus-OS/pull/74. Head used for the Dec 1 exact-head runs: `e2d2c3e2905eedb61bec70ae269596b5ebb5d80c`. JanusOS CI run `46179315346`, APK run `46179315102`, runtime integration run `46179315089`, and retry/idempotency run `46179315101` passed. | Emulator smoke run `46179315162` failed: APK installed and process/resumed activity were present, but the expected UI hierarchy was not captured. Diagnostics artifact: https://github.com/Wizardwalt/Janus-OS/actions/runs/46179315162/artifacts/15277297340. No Janus fatal exception was identified in the inspected logs; an unrelated Android phone-service startup ANR and emulator contention were observed. Root cause remains unresolved. |
+| Janus cross-project verification | The same PR's cross-project Android/backend jobs stopped at the explicit least-privilege secret preflight. | Configure `CROSS_PROJECT_READ_TOKEN` directly in Janus-OS GitHub Actions secrets. It must be a fine-grained token with Contents: Read on OmniVault-Android, janus-community and multicolored-hat-society. Never paste the token into chat. |
+| OmniVault Android | PR #27: https://github.com/Wizardwalt/OmniVault-Android/pull/27 adds original-preservation and symlink-safe restore checks. PR #28 adds consent-scoped encrypted conversation sharing, temporary read-only URI access, expiry/revocation and metadata-only audit. | PR #27 run `46178291367` failed before any job step was recorded; this is an Actions runner/log availability failure, not a source-test result. PR #28 exact-head unit/build/instrumentation and physical-device round-trip remain outstanding. |
+| Janus Community | PR #26 adds private-by-default profiles and provider-neutral OIDC identity mapping; PR #27 adds strict exact-origin CORS. | Backend/static hosted runs were reported as failing before runner steps/logs. No hosted Rust/PostgreSQL test result is established. The OIDC module explicitly expects a separate upstream verifier; it does not implement token signature/issuer/audience/expiry/nonce verification or production account recovery. |
+| Multicolored Hat Society | PR #26 hardens exact lab-target syntax and rejects ambiguous numeric host forms; PR #27 adds a read-only public feed with safe text rendering and exact-origin CORS. PR #27's Node syntax/regression checks were reported passing locally. | Rust hosted CI and PostgreSQL-backed verification remain pending because current Actions attempts did not reach executed steps. Lab target validation does not resolve DNS, prove ownership or authorize execution. |
+| Aria Prompt Forge | Identified in prior project planning as a distinct ecosystem workstream. | No confirmed canonical repository or current exact-head evidence is included in this snapshot. Locate and reconcile before declaring status. |
+| Janus-Omega-OS | Repository exists separately from Janus-OS. | Compare histories, unique assets and current purpose before any consolidation or retirement decision. |
+| key-vault-hunter and Puzzle- | Separate repositories were discovered. Puzzle work remains a separate investigation. | Inspect key-vault-hunter purpose and dependencies. Keep puzzle secrets, compute and workflows outside the core Aria product boundary. |
+
+### Full ecosystem workstream register
+
+The ecosystem scope is larger than the currently verified repository set. The following are tracked as first-class workstreams whether or not a dedicated repository has yet been confirmed:
+
+- **Aria Core:** central intelligence, user context, policy, model selection, memory retrieval and action approvals.
+- **Aria Nexus:** command center, project/repository inventory, task orchestration, connector catalog, health evidence, audit trail and approval queue.
+- **Aria Connect:** shared provider-neutral integration contracts, scoped identity, consent, connector execution, secrets isolation, events and cross-app authorization.
+- **Aria Prompt Forge:** prompt engineering lifecycle, reusable prompt library, evaluation, versioning, testing and safe execution profiles.
+- **OmniVault:** immutable source archives, encrypted durable memory, import/export, derived memory, versioning, sync, offline operation, backup and verified recovery.
+- **Janus OS / Janus Omega OS:** mobile/desktop operating environment, Android runtime, device services, provider-backed applications and secure app integration.
+- **Janus Community:** privacy-first community identity, profiles, discussions, moderation, reporting and account recovery.
+- **Multicolored Hat Society:** six-track learning/community environment, public discussion feed, finite authorized lab scopes and safe human review.
+- **MoneyFinder and opportunity/business applications:** financial/opportunity discovery, marketplace and business-building concepts. MoneyFinder access is still a blocker pending verified connector lookup.
+- **Intelligence and protection applications:** Intelligence, Sentinel, Archive and Discovery Lab concepts.
+- **Everyday assistance:** Life Manager, Communications, Navigator, Home, Learning Lab and Health Companion concepts.
+- **Technology and creation:** Developer, Automation Studio, AI Foundry, Device Manager and Media Studio concepts.
+- **Pandora Titan / Pip-Boy:** wearable universal survival machine, one-handed coordination interface, communications, power and field utility. This is a hardware/product design workstream, not a verified physical prototype.
+- **Monolith:** rack-mounted charging system and larger companion AI computer. Hardware, power, thermal, network and enclosure validation remain future engineering work.
+- **Aria mascot and shared visual identity:** consistent humanlike android/mascot direction across Janus and OmniVault; visual assets and production use require their own source-of-truth inventory.
+- **Puzzle investigations:** maintained independently from core ecosystem delivery; no puzzle key or solution should be implied without cryptographic verification.
+
+### Daily execution rule
+
+Each daily cycle must: (1) refresh repository and external-app inventory; (2) inspect current branch heads and PRs; (3) run or retrieve tests where authorized and technically possible; (4) fix one or more verified defects on isolated branches when safe; (5) record exact commit, CI run and deployment evidence; (6) update dependencies, risks and blockers; and (7) continue with an independent workstream when a runner, credential or external-access blocker prevents progress elsewhere. A scheduled report alone is not implementation work. No background run is considered complete until its run history records completion.
+
+### Immediate next sequence
+
+1. Diagnose Janus emulator rendering separately from app correctness; rerun on a less constrained emulator configuration before changing application UI based only on a runner failure.
+2. Add the read-only cross-project token in GitHub, then rerun the pinned OmniVault, Community and Society checks.
+3. Re-run OmniVault exact-head Android tests once Actions runners are available; complete the real-device consent/expiry/revocation/round-trip checklist.
+4. Reconcile Prompt Forge and Aria Core repository identity and implementation status.
+5. Compare Janus-OS with Janus-Omega-OS and inspect key-vault-hunter without merging or deleting anything.
+6. Expand Nexus from a local status catalog into evidence-backed, authenticated integration health and project/task control.
+7. Maintain a separate hardware engineering register for Pandora Titan, Pip-Boy and Monolith, including requirements, bill of materials, safety, power, thermal and prototype acceptance.
