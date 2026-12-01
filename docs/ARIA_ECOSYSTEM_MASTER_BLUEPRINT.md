@@ -264,3 +264,12 @@ Each daily cycle must: (1) refresh repository and external-app inventory; (2) in
 5. Compare Janus-OS with Janus-Omega-OS and inspect key-vault-hunter without merging or deleting anything.
 6. Expand Nexus from a local status catalog into evidence-backed, authenticated integration health and project/task control.
 7. Maintain a separate hardware engineering register for Pandora Titan, Pip-Boy and Monolith, including requirements, bill of materials, safety, power, thermal and prototype acceptance.
+
+
+### Prompt Forge verification detail
+
+The private repository `AriaEcosystems/aria-` was independently located and inspected. Its README identifies it as **Aria Prompt Forge**, and its current scope combines the provider-independent prompt engineering platform with the initial Aria Nexus local-first control center and multi-AI investigation network. The repository is not the same thing as the separately deployed AppDeploy Aria Nexus app; keep those artifacts and release states distinct until their relationship is explicitly reconciled.
+
+PR #1, `feat/core-foundation`, is open and draft. The PR's current recorded head is `cdd681f4868e0dc9b78871dbff6ed7916c6e6ef8`. The exact-head workflow lookup returned three completed successful runs: Core CI `46636151010`, Web client CI `46636151028`, and Android client CI `46636151061`. The PR reports 76 passing Python tests plus Ruff, a passing TypeScript check and Vite production build, and a successful Android debug build/artifact upload. These are CI results, not a production deployment or a physical-device acceptance report.
+
+The README and architecture document describe a local-only, single-operator Nexus prototype: localhost binding, strong bearer token, in-memory mission history, explicit plaintext OmniVault export, and no privileged tool execution. The multi-AI package currently supports six configured backends (OpenAI, Anthropic, Gemini, DeepSeek, xAI and Ollama), text-only requests, explicit model IDs and per-model cloud pricing, and an in-process estimated per-mission budget. The budget is not a provider-enforced billing cap. Live provider requests require credentials and explicit model/pricing configuration; no authenticated live request was executed in this audit. The implementation PR itself documents major remaining production gates, including cloud sync/conflict resolution, encrypted backup/restore, identity onboarding, tenant-scoped provider credential storage, durable jobs/cancellation, rate limiting, streaming/multimodal/tool execution, key rotation and security testing.
