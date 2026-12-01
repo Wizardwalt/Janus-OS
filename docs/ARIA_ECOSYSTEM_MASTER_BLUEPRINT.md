@@ -369,3 +369,75 @@ The canonical portfolio must continue to include all of the following, whether a
 9. Maintain a separate hardware engineering register for Pandora Titan, Pip-Boy and Monolith, with requirements, power/thermal safety, bill of materials and physical acceptance criteria.
 10. Continue tracking every planned module in this blueprint so daily work is not limited to the current repository set.
 
+
+
+## 11. Daily ecosystem reconciliation — 2026-12-01 (midday refresh)
+
+This section supersedes older counts and statuses above where newer evidence is available. It refreshes the complete Aria Ecosystem, not only the repositories with active code.
+
+### 11.1 Canonical portfolio
+
+The full living backlog remains:
+- **Central intelligence and command:** Aria, Aria Core, Aria Master Blueprint, Aria Nexus, Aria Connect, Aria Prompt Forge, Aria Integration Manager, multi-AI collaboration and specialized agents.
+- **Memory and recovery:** OmniVault; encrypted source archives and derived memory; consent-scoped import/export; versioning; synchronization; offline access; backup; restore; device-loss and replacement recovery.
+- **Provider/connectors:** provider-independent gateway/adapters for OpenAI, Claude/Anthropic, Gemini, DeepSeek, Grok/xAI, Ollama and future providers; capability discovery; scoped identity and consent; least privilege; approval gates; secret isolation; audit; tasks; notifications; monitoring; cost/rate limits; cross-project contracts.
+- **Finance and opportunity:** MoneyFinder / Financial Navigator, Opportunity Engine / Opportunity Finder, Business Builder and Marketplace.
+- **Intelligence and knowledge:** Aria Intelligence, Aria Sentinel, Archive and Discovery Lab.
+- **Everyday assistance:** Life Manager, Navigator, Home, Health Companion, Learning Lab and Communications.
+- **Technology and creation:** Developer, Device Manager, Automation Studio, Media Studio, AI Foundry and specialist agents.
+- **Communities:** Janus Community; Multicolored Hat Society's six tracks and Titan-only area; privacy-first profiles, identity/recovery, discussions, moderation, reports, appeals and audit.
+- **Operating systems and hardware:** Janus OS and preserved Janus-Omega-OS lineage; Android/Pandora Titan experience; Aria built-in assistant; Pip-Boy wearable survival tool (not a replica) with one-handed controls, phone/messaging, field utility, battery packs, antennas and survival booklet; Monolith rack-mounted charging system and larger AI computer; Chimera-like dashboard integrated without rearranging Janus.
+- **Brand:** shared Aria android/mascot identity across Janus and OmniVault, including the multicolored wizard-hat/Pip-Boy direction.
+- **Separate investigations:** `Puzzle-` and all puzzle secrets/compute remain outside core Aria delivery.
+
+Planned products without a verified dedicated repository remain Proposed/Specified, not implemented or released.
+
+### 11.2 Fresh repository inventory
+
+Eight repositories are currently accessible. All use `main` as the default branch.
+
+| Repository | Visibility | Current `main` SHA | Open PRs | Open issues | Latest inspected CI |
+|---|---|---|---:|---:|---|
+| [Wizardwalt/Janus-OS](https://github.com/Wizardwalt/Janus-OS) | Public | `15779a51a79cb19876106eb3db3c9b7e97a42e0f` | 8 | 5 | Main Rust CI, Android APK and Aria retry/idempotency passed: [46675248671](https://github.com/Wizardwalt/Janus-OS/actions/runs/46675248671), [46675249186](https://github.com/Wizardwalt/Janus-OS/actions/runs/46675249186), [46675248768](https://github.com/Wizardwalt/Janus-OS/actions/runs/46675248768). |
+| [Wizardwalt/Janus-Omega-OS](https://github.com/Wizardwalt/Janus-Omega-OS) | Public | `9ff78e28670937231b9aaffaf3b2f3a54aa1ad9b` | 0 | 3 | Main Rust CI, Android APK, recursive submodule and Pages checks passed: [45876835096](https://github.com/Wizardwalt/Janus-Omega-OS/actions/runs/45876835096), [45876835052](https://github.com/Wizardwalt/Janus-Omega-OS/actions/runs/45876835052), [45876835133](https://github.com/Wizardwalt/Janus-Omega-OS/actions/runs/45876835133), [45876833849](https://github.com/Wizardwalt/Janus-Omega-OS/actions/runs/45876833849). |
+| [Wizardwalt/OmniVault-Android](https://github.com/Wizardwalt/OmniVault-Android) | Private | `c8e9979686394283f6d27978e38b6cc699d073e4` | 6 | 3 | Main Android build passed: [46674769259](https://github.com/Wizardwalt/OmniVault-Android/actions/runs/46674769259). PR #30 is confirmed merged. |
+| [Wizardwalt/janus-community](https://github.com/Wizardwalt/janus-community) | Private | `64d67ed4cb5004af7bc4a021cd4c43dff363fb20` | 4 | 1 | Main backend/static checks were green in the last recorded main run; current PR #26 is green, PR #27's new backend run is still in progress. |
+| [Wizardwalt/multicolored-hat-society](https://github.com/Wizardwalt/multicolored-hat-society) | Private | `7fb8a44b823dce1c802fbf5c040acdb2e3934e9d` | 4 | 1 | Main backend/static checks passed in the last recorded main run; current PR #27 backend and static checks passed. |
+| [Wizardwalt/key-vault-hunter](https://github.com/Wizardwalt/key-vault-hunter) | Private | `badcf659ecdd54947960264e26e6c27bd9dec6c9` | 0 | 1 | No Actions runs returned; only an Android build workflow is listed. |
+| [Wizardwalt/Puzzle-](https://github.com/Wizardwalt/Puzzle-) | Private | `9a07dfb67906c925234364b13123863bca370480` | 0 | 0 | Two manual MOON@4 CPU workflow runs failed: [46037990557](https://github.com/Wizardwalt/Puzzle-/actions/runs/46037990557), [46037476898](https://github.com/Wizardwalt/Puzzle-/actions/runs/46037476898). Keep separate. |
+| [AriaEcosystems/aria-](https://github.com/AriaEcosystems/aria-) | Private | `fc6f855b8d1486380ef40b5aae0097a5f7814107` | 1 | 0 | Main Multi-AI provider package checks passed: [46637210826](https://github.com/AriaEcosystems/aria-/actions/runs/46637210826). |
+
+The current search found **23 open PRs, all drafts** (8 Janus-OS, 0 Janus-Omega-OS, 6 OmniVault, 4 Community, 4 Society, 0 key-vault-hunter, 0 Puzzle-, 1 Aria Prompt Forge/Core). Fourteen open non-PR issues remain. No draft was merged. Branch-protection status could not be re-read because the connected GitHub API returned 403 for the branch-protection endpoint; no repository settings were changed.
+
+### 11.3 Exact work and verification from this refresh
+
+- **Janus Community PR #27:** exact-head backend CI failed because the HTTP URI parser represents a canonical origin with no explicit path as `/`, while the validator rejected all non-empty paths. Only `backend/src/lib.rs` was changed to accept the implicit root path; explicit trailing slash, non-root paths, query strings, wildcards, user-info and invalid ports remain rejected. Commit: `49c6a72bb3396552e465c6bcacad6ddb5dd2440f`. Static-site check passed: [46718088101](https://github.com/Wizardwalt/janus-community/actions/runs/46718088101). Backend check [46718088126](https://github.com/Wizardwalt/janus-community/actions/runs/46718088126) was still in progress at the last poll. PR remains draft and unmerged.
+- **Janus Community PR #26:** head `8587e6af57cc46bd5b4cc4e4300b66fcd95868f9`; backend and static checks passed: [46715308113](https://github.com/Wizardwalt/janus-community/actions/runs/46715308113), [46715308104](https://github.com/Wizardwalt/janus-community/actions/runs/46715308104).
+- **Janus OS:** main head `15779a51a79cb19876106eb3db3c9b7e97a42e0f` has passing Rust, Android and Aria retry/idempotency checks. Draft PR #78 latest inspected head `19c50e0639e37bf4e506d028f39746a9a0d395e9` has passing JanusOS CI and Aria retry/idempotency checks: [46716901937](https://github.com/Wizardwalt/Janus-OS/actions/runs/46716901937), [46716902098](https://github.com/Wizardwalt/Janus-OS/actions/runs/46716902098). Draft PRs #79 and #80 also had passing exact-head CI in the latest recorded verification.
+- **OmniVault:** PR #30 is merged at main head `c8e9979686394283f6d27978e38b6cc699d073e4`; main Android build passed. Draft PR #31 head `8e266cbcf00d5a249a5ce17ea3fe4a0aaac0f972` passed Android CI: [46714347519](https://github.com/Wizardwalt/OmniVault-Android/actions/runs/46714347519). Other open drafts still need exact-head review and reconciliation.
+- **Multicolored Hat Society:** PR #27 head `6d785277e23a85d21188aa5c8f1d12dea62b0a02` passed backend and static checks: [46714528386](https://github.com/Wizardwalt/multicolored-hat-society/actions/runs/46714528386), [46714528441](https://github.com/Wizardwalt/multicolored-hat-society/actions/runs/46714528441).
+- **Aria Prompt Forge/Core:** main contains the Multi-AI provider package and local-only Nexus prototype. Draft PR #1 head `cdd681f4868e0dc9b78871dbff6ed7916c6e6ef8` passed Core, web and Android CI, but GitHub still reports it non-mergeable. Keep it draft until the branch relationship is reconciled.
+- **Janus database artifact:** the public `janus.db` file was inspected offline without exposing row values. It is 8,192 bytes, has one `audit(id,time,action)` table and an empty table root page (zero rows). No user or secret values were present. [Issue #81](https://github.com/Wizardwalt/Janus-OS/issues/81) now records this classification and remains open for a CI artifact guard; no file or Git history was changed.
+
+### 11.4 Apps, plugins and integrations
+
+- **AppDeploy Aria Nexus:** app ID `aria-nexus-ei60dk`; deployment `ready` at https://aria-nexus-ei60dk.v2.appdeploy.ai/. Source snapshot `1796137056147`; current QA snapshot returned zero frontend, backend and network errors. AppDeploy listed only this app. QA readiness does not prove provider authentication, shared backend health or production readiness.
+- **Replit:** the connected account lists `SlightCreepyInitialization` (ID `64396e2c-6e8d-44cd-a81f-44bccbb98504`), `LuxuriousDarkDrawing` (ID `212ac608-3eaa-4784-9ec8-397245c291bf`) and `Janus-Omega-OS` (ID `ea165710-01ba-4ffe-9132-28cd786d543a`). Exact-name lookup for MoneyFinder and Financial Navigator returned not found. The prior MoneyFinder ID/title mismatch remains unresolved; no MoneyFinder build or deployment is verified.
+- **Aria Prompt Forge/Core:** `AriaEcosystems/aria-` is the verified Prompt Forge repository and also contains the multi-AI network and a separate local-only Nexus prototype. It is not the same artifact as the AppDeploy Nexus deployment. No dedicated Aria Core or Aria Connect repository was found.
+- **Aria Integration Manager:** the private ChatGPT plugin remains a separate artifact; its existence does not establish an authenticated shared integration backend.
+- **Aria Connect:** still a planned shared identity/authorization/provider integration foundation. Live provider credentials, production health probes, durable cross-app contracts, shared secret lifecycle and account connections were not verified or changed.
+
+### 11.5 Critical gates and next work
+
+1. Finish exact-head CI on Community PR #27; fix only newly demonstrated source failures and keep it draft pending review.
+2. Add a PR-level guard against additions, modifications or deletions of tracked runtime database artifacts; keep the existing empty `janus.db` untouched until an owner-approved fixture decision.
+3. Keep key-vault-hunter blocked on its critical source-level findings: simulated key/scan/threat results and risky broad Supabase policies including a plaintext private-key column. The live Supabase policy state and stored data remain uninspected. Do not run migrations, connect accounts, rotate credentials or change production data without separate approval.
+4. Keep OmniVault direct LM Arena acquisition blocked pending an Arena-approved export/API or written authorization. Preserve lawful file-based import; do not add scraping, hidden endpoints or session replay.
+5. Reconcile the overlapping Janus conversation-import drafts and obtain the read-only `CROSS_PROJECT_READ_TOKEN` needed for cross-project CI. Never put the token in chat.
+6. Reconcile the Prompt Forge draft PR #1 and the two Nexus implementations without merging unreviewed work.
+7. Resolve MoneyFinder's Replit identity mismatch by inspecting the actual app source, not by guessing from its old ID.
+8. Complete separate hosting, identity/recovery, email, retention, export/deletion, backup, moderation and appeals decisions for Community and Society; Society also needs verified lab-owner evidence, finite scope/expiry, isolation and human escalation.
+9. Continue Janus worker-process isolation, OmniVault key rotation/recovery and physical Android acceptance.
+10. Maintain a separate hardware register for Pandora Titan, Pip-Boy and Monolith, including power, thermal, RF, safety, bill of materials and physical prototype acceptance.
+
+The local execution environment has no Rust toolchain; Rust verification therefore relies on GitHub Actions. No deployment, production database mutation, secret change, account connection, repository transfer, branch-protection change or merge was performed in this refresh. The only source change was the narrow fix on the existing Community PR #27 draft branch.
