@@ -441,3 +441,18 @@ The current search found **23 open PRs, all drafts** (8 Janus-OS, 0 Janus-Omega-
 10. Maintain a separate hardware register for Pandora Titan, Pip-Boy and Monolith, including power, thermal, RF, safety, bill of materials and physical prototype acceptance.
 
 The local execution environment has no Rust toolchain; Rust verification therefore relies on GitHub Actions. No deployment, production database mutation, secret change, account connection, repository transfer, branch-protection change or merge was performed in this refresh. The only source change was the narrow fix on the existing Community PR #27 draft branch.
+
+
+### 11.6 CI workflow inventory and operational cautions
+
+The workflow files on the current default branches were inventoried. No release, live-provider smoke, or puzzle compute workflow was manually dispatched in this refresh.
+
+- **Janus-OS:** Rust CI, Android APK, ISO build, macOS release, plugin-worker cross-target checks and Aria retry/idempotency tests. The Android/release workflows include GitHub Release actions on configured tag/manual paths and request write permission where release publishing is needed. No tag was pushed and no release was created.
+- **Janus-Omega-OS:** Rust CI, Android APK, ISO, macOS release and recursive submodule verification. Release workflows are tag/manual driven; no release or build dispatch was initiated.
+- **OmniVault-Android:** Android build runs on main/PR and has read-only contents permission. A separate manual release workflow publishes a GitHub Release; it was not invoked.
+- **Janus Community and Multicolored Hat Society:** separate backend and static-site checks. Backend CI runs rustfmt, strict Clippy, tests and release compilation; static-site checks validate the frontend. The two applications remain independent and have no shared database or identity lifecycle.
+- **key-vault-hunter:** only a manually dispatched Android build workflow is present; no automatic push/PR test workflow or Actions run was returned. This is a CI coverage gap alongside the source-level security issue.
+- **Puzzle-:** only the manual MOON@4 CPU search workflow is present. It has a 350-minute timeout and an explicit private-repository safety preflight. It remains separate from Aria product delivery.
+- **AriaEcosystems/aria-:** the Multi-AI provider workflow runs mocked package tests on main/feature branches and PRs. Its manual `live_smoke` option makes real budget-gated cloud-provider requests and may incur charges. It was not enabled or run.
+
+The branch-protection API returned 403, so required review/check rules could not be independently verified during this pass. Workflow-level `permissions` are not a substitute for branch protection or repository security settings.
