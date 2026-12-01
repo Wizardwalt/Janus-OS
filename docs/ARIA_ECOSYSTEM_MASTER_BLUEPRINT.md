@@ -70,10 +70,11 @@ This inventory is based on repository visibility and README/documentation inspec
 | `Wizardwalt/OmniVault-Android` | Android-focused OmniVault repository. | Audit data model, encryption-at-rest, key management, backup/restore, sync and tests. |
 | `Wizardwalt/janus-community` | Community website prototype per prior repository documentation review. | Inspect actual implementation, authentication, authorization, privacy and deployment readiness. |
 | `Wizardwalt/multicolored-hat-society` | Community website prototype per prior repository documentation review. | Inspect actual implementation and define its distinct role and shared services. |
-| `Wizardwalt/key-vault-hunter` | Purpose not yet established. | Inspect repository structure, README, dependencies and security implications. |
+| `Wizardwalt/key-vault-hunter` | Vite/Supabase dashboard prototype; key and vulnerability scan results are simulated. Source audit found broad RLS policies and a plaintext `private_key` field. | Critical security remediation and demo-truthfulness gate; see [issue #2](https://github.com/Wizardwalt/key-vault-hunter/issues/2). Do not connect to live wallets or handle real private keys. |
+| `AriaEcosystems/aria-` | Aria Core/Prompt Forge foundation, multi-AI provider adapters and a local-only Nexus prototype. | Review draft PR #1, reconcile product boundaries, and keep local-only Nexus distinct from the AppDeploy deployment. |
 | `Wizardwalt/Puzzle-` | Separate puzzle investigation. | Keep isolated; do not mix puzzle secrets, compute workflows or data with Aria platform. |
 
-**External project to re-establish:** Aria MoneyFinder was previously recorded as a Replit app with ID `64396e2c-6e8d-44cd-a81f-44bccbb98504` and URL https://replit.com/replid/64396e2c-6e8d-44cd-a81f-44bccbb98504. Current connector lookup did not find it. Its ownership/access and current implementation must be revalidated before further edits. Earlier Replit update requests were accepted for processing, but no verified test report was obtained.
+**External project to re-establish:** Aria MoneyFinder was previously recorded as a Replit app with ID `64396e2c-6e8d-44cd-a81f-44bccbb98504` and URL https://replit.com/replid/64396e2c-6e8d-44cd-a81f-44bccbb98504. On 2026-12-01 the same ID appeared in the connected Replit inventory under the different title `SlightCreepyInitialization`; the app agent did not return usable product-identification findings and publish-status lookup returned `found: false`. Do not assume it is still MoneyFinder until its source is inspected. No verified build/test report was obtained.
 
 ## 5. Build order and exit criteria
 
