@@ -226,6 +226,7 @@ impl PluginExecutor {
         let mut command = Command::new(&worker_path);
         command
             .env_clear()
+            .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -365,6 +366,34 @@ mod tests {
         })
         .await
         .expect("dropped worker should be killed and reaped");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn timeout_cleanup_kills_and_reaps_the_worker_process() {
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg("exec sleep 30")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .kill_on_drop(true);
+        let child = command.spawn().unwrap();
+        let pid = child.id().unwrap() as libc::pid_t;
+        let mut worker = WorkerProcessGuard::new(child);
+
+        stop_worker(&mut worker).await;
+
+        assert!(worker.child.is_none(), "a stopped worker must be reaped and disarmed");
+        let mut status = 0;
+        let wait_result = unsafe { libc::waitpid(pid, &mut status, libc::WNOHANG) };
+        assert_eq!(wait_result, -1, "the worker must no longer be waitable");
+        assert_eq!(
+            std::io::Error::last_os_error().raw_os_error(),
+            Some(libc::ECHILD),
+            "stop_worker must reap the terminated worker"
+        );
     }
 
     #[test]

@@ -1,6 +1,6 @@
 //! One-request Lua worker. The parent supplies source/arguments over stdin
 //! and receives one JSON response over stdout. No Janus capability IPC is exposed;
-//! the worker still runs under the service account and is not a full OS sandbox.
+//! A parent-death signal prevents orphaning if the runtime exits; the worker still runs under the service account and is not a full OS sandbox.
 
 #[path = "../lua.rs"]
 mod lua;
@@ -210,6 +210,33 @@ fn install_worker_seccomp_filter() -> Result<()> {
 /// and this is not a complete namespace, filesystem, or separate-UID sandbox.
 #[cfg(any(target_os = "linux", target_os = "android"))]
 fn apply_resource_limits() -> Result<()> {
+    // If the supervising runtime exits unexpectedly, the kernel terminates this
+    // worker too. Re-check the parent after prctl to close the registration race.
+    // The supervisor passes its PID through the private worker environment.
+    // This also detects a supervisor that exited before the worker reached prctl,
+    // including the otherwise ambiguous case where the worker was reparented to PID 1.
+    let expected_parent_pid = std::env::var("JANUS_EXPECTED_PARENT_PID")
+        .context("expected supervisor PID was not supplied")?
+        .parse::<libc::pid_t>()
+        .context("expected supervisor PID is invalid")?;
+    let parent_pid = unsafe { libc::getppid() };
+    anyhow::ensure!(
+        expected_parent_pid > 0 && parent_pid == expected_parent_pid,
+        "plugin worker was not started by its expected supervisor"
+    );
+    let parent_death_status = unsafe {
+        libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL, 0, 0, 0)
+    };
+    anyhow::ensure!(
+        parent_death_status == 0,
+        "setting worker parent-death signal failed: {}",
+        std::io::Error::last_os_error()
+    );
+    anyhow::ensure!(
+        unsafe { libc::getppid() } == expected_parent_pid,
+        "worker parent exited before the parent-death signal was armed"
+    );
+
     fn lower_limit(resource: libc::c_int, desired: libc::rlim_t, name: &str) -> Result<()> {
         let mut current = std::mem::MaybeUninit::<libc::rlimit>::uninit();
         let read_status = unsafe { libc::getrlimit(resource as _, current.as_mut_ptr()) };
@@ -398,6 +425,7 @@ mod tests {
         let output = Command::new(executable)
             .args(["--exact", "tests::seccomp_probe_child", "--nocapture"])
             .env(SECCOMP_CHILD_ENV, "1")
+            .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
             .output()
             .expect("launch isolated seccomp probe process");
         assert!(
@@ -436,7 +464,19 @@ mod tests {
             assert!(current_limit(libc::RLIMIT_FSIZE as libc::c_int) <= 1024 * 1024);
             assert_eq!(current_limit(libc::RLIMIT_CORE as libc::c_int), 0);
 
-            // PR_GET_DUMPABLE = 3; PR_GET_NO_NEW_PRIVS = 39.
+            // PR_GET_PDEATHSIG = 2; PR_GET_DUMPABLE = 3; PR_GET_NO_NEW_PRIVS = 39.
+            let mut parent_death_signal = 0;
+            assert_eq!(
+                libc::prctl(
+                    libc::PR_GET_PDEATHSIG,
+                    &mut parent_death_signal as *mut libc::c_int,
+                    0,
+                    0,
+                    0
+                ),
+                0
+            );
+            assert_eq!(parent_death_signal, libc::SIGKILL);
             assert_eq!(libc::prctl(3, 0, 0, 0, 0), 0);
             assert_eq!(libc::prctl(39, 0, 0, 0, 0), 1);
         }
@@ -449,6 +489,7 @@ mod tests {
         let output = Command::new(executable)
             .args(["--exact", "tests::resource_limits_probe_child", "--nocapture"])
             .env(RESOURCE_CHILD_ENV, "1")
+            .env("JANUS_EXPECTED_PARENT_PID", std::process::id().to_string())
             .output()
             .expect("launch isolated resource-limit probe process");
         assert!(
@@ -456,6 +497,27 @@ mod tests {
             "resource-limit probe failed: stdout={} stderr={}",
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[test]
+    fn worker_rejects_an_unexpected_supervisor_pid() {
+        let executable = std::env::current_exe().expect("test executable path");
+        let wrong_parent_pid = (std::process::id() as libc::pid_t).saturating_add(1);
+        let output = Command::new(executable)
+            .args(["--exact", "tests::resource_limits_probe_child", "--nocapture"])
+            .env(RESOURCE_CHILD_ENV, "1")
+            .env("JANUS_EXPECTED_PARENT_PID", wrong_parent_pid.to_string())
+            .output()
+            .expect("launch worker with an intentionally mismatched supervisor PID");
+
+        assert!(!output.status.success(), "worker must reject a mismatched supervisor PID");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains("plugin worker was not started by its expected supervisor"),
+            "unexpected-parent rejection was not the reason for failure: {stderr}"
         );
     }
 
