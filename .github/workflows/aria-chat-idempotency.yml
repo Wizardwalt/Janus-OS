@@ -44,6 +44,9 @@ jobs:
       - name: Build Janus runtime
         run: cargo build --release --bin janus-runtime
 
+      - name: Verify browser Aria runtime client contract
+        run: node --test web/tests/aria-runtime-api.test.mjs
+
       - name: Exercise provider failure, retry, and idempotency
         run: bash scripts/test-aria-chat-idempotency.sh
 
