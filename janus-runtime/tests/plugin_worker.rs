@@ -57,3 +57,26 @@ fn worker_rejects_non_object_arguments() {
     assert_eq!(response["status"], "failure");
     assert!(response["error"].as_str().unwrap().contains("JSON object"));
 }
+
+#[test]
+fn worker_fails_closed_when_expected_supervisor_pid_is_missing() {
+    let output = Command::new(env!("CARGO_BIN_EXE_janus-plugin-worker"))
+        .env_remove("JANUS_EXPECTED_PARENT_PID")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .output()
+        .expect("worker binary should start without supervisor metadata");
+
+    assert!(!output.status.success(), "worker must not run without supervisor identity");
+    let response: Value =
+        serde_json::from_slice(&output.stdout).expect("worker should return a JSON failure envelope");
+    assert_eq!(response["status"], "failure");
+    assert!(
+        response["error"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("expected supervisor PID was not supplied"),
+        "unexpected failure reason: {response}"
+    );
+}
