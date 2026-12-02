@@ -498,13 +498,14 @@ The repository trees contain no `CODEOWNERS` file on these default branches. The
 
 ### Open pull requests and exact-head CI
 
-There are 23 currently open pull requests across these repositories; all 23 are drafts and remain unmerged. Exact-head workflow checks returned green for 17 PRs:
+There are now 24 currently open pull requests across these repositories; all 24 are drafts and remain unmerged. Exact-head workflow checks returned green for 17 PRs:
 
 - Janus-OS: #78, #80, #79, #75, #57, #53 and #52.
 - Janus Community: #27 and #26.
 - Multicolored Hat Society: #27.
 - OmniVault: #31, #27, #28, #26, #23 and #22.
 - Aria Prompt Forge / Multi-AI repository: #1.
+- Janus-OS #82: the new database-artifact guard is locally validated, but no hosted Actions run was returned for its head; keep CI status pending/unverified.
 
 Six PRs have failed workflow runs at their inspected heads:
 
