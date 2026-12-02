@@ -473,3 +473,79 @@ The branch-protection API returned 403, so required review/check rules could not
 - **key-vault-hunter source recheck:** current main still contains random scan progress and simulated key/address generation in `AdvancedKeyScanner.tsx` and `useScanSession.ts`; `useVulnerabilityScans.ts` uses a timer to generate simulated findings. The first migration creates a plaintext `found_keys.private_key` column and broad public RLS policies on scan/session/stat/threat tables. The second migration adds authenticated user tables, but the source-level policy mismatch documented in [issue #2](https://github.com/Wizardwalt/key-vault-hunter/issues/2) remains a critical review item. This does not establish the live Supabase policy state or whether real user data exists. No Supabase project was accessed or changed.
 - **Replit publication:** current publish-status lookups returned `found: false` for all three listed apps. None is verified as published. MoneyFinder/Financial Navigator remains unidentified.
 - **Current verification boundary:** Community PR #27 exact-head CI is green. Blueprint PR #78's latest documentation head is `34e7937e1af56e6bf34c0e2a53932ca3199f112f`; its JanusOS and Aria retry/idempotency workflows were queued/in progress at the last poll, so the documentation update is not yet CI-verified.
+
+
+## 11.9 Daily portfolio refresh — 2026-12-02
+
+This section supersedes older in-progress status statements above where they conflict with the exact-head checks and repository/app inventory recorded here. It is a read-only status refresh plus this documentation commit; no application code, production database, deployment, credentials, repository settings or releases were changed.
+
+### Accessible repository inventory and current default-branch heads
+
+The linked GitHub account currently exposes eight repositories relevant to this portfolio. The user-owned repositories remain separate under `Wizardwalt`; the Aria provider/Prompt Forge code remains in its existing `AriaEcosystems` repository. `Puzzle-` remains independent from Aria product delivery.
+
+| Repository | Default branch head | Main CI evidence |
+|---|---|---|
+| [Janus-OS](https://github.com/Wizardwalt/Janus-OS) | `15779a51a79cb19876106eb3db3c9b7e97a42e0f` | Rust CI, Android APK and Aria retry/idempotency passed on main. |
+| [Janus-Omega-OS](https://github.com/Wizardwalt/Janus-Omega-OS) | `9ff78e28670937231b9aaffaf3b2f3a54aa1ad9b` | Rust CI, recursive submodule verification and Android APK passed on main. |
+| [OmniVault-Android](https://github.com/Wizardwalt/OmniVault-Android) | `c8e9979686394283f6d27978e38b6cc699d073e4` | Android build passed on main; PR #30 is merged. |
+| [janus-community](https://github.com/Wizardwalt/janus-community) | `64d67ed4cb5004af7bc4a021cd4c43dff363fb20` | Backend and static-site checks passed on main. |
+| [multicolored-hat-society](https://github.com/Wizardwalt/multicolored-hat-society) | `7fb8a44b823dce1c802fbf5c040acdb2e3934e9d` | Backend and static-site checks passed on main. |
+| [key-vault-hunter](https://github.com/Wizardwalt/key-vault-hunter) | `badcf659ecdd54947960264e26e6c27bd9dec6c9` | No main-branch Actions run was returned; only a manual Android build workflow exists. |
+| [Puzzle-](https://github.com/Wizardwalt/Puzzle-) | `9a07dfb67906c925234364b13123863bca370480` | No main-branch Actions run was returned; only the manual MOON@4 CPU workflow exists. |
+| [AriaEcosystems/aria-](https://github.com/AriaEcosystems/aria-) | `fc6f855b8d1486380ef40b5aae0097a5f7814107` | Multi-AI provider package checks passed on main. |
+
+The repository trees contain no `CODEOWNERS` file on these default branches. The GitHub branch-protection read endpoint returned HTTP 403, so required reviews and protected-branch settings remain unverified; absence of a readable result is not evidence that protections are disabled.
+
+### Open pull requests and exact-head CI
+
+There are 23 currently open pull requests across these repositories; all 23 are drafts and remain unmerged. Exact-head workflow checks returned green for 17 PRs:
+
+- Janus-OS: #78, #80, #79, #75, #57, #53 and #52.
+- Janus Community: #27 and #26.
+- Multicolored Hat Society: #27.
+- OmniVault: #31, #27, #28, #26, #23 and #22.
+- Aria Prompt Forge / Multi-AI repository: #1.
+
+Six PRs have failed workflow runs at their inspected heads:
+
+- Janus-OS #74: the cross-project workflow is blocked by the missing `CROSS_PROJECT_READ_TOKEN`; the Android emulator run also has a UIAutomator hierarchy/diagnostic limitation. Do not claim full physical-device acceptance.
+- Multicolored Hat Society #26, #25 and #24.
+- Janus Community #25 and #24.
+
+The GitHub job-log download endpoint returned 404 for the inspected failed Community/Society jobs, so the exact failing steps for those five older PRs could not be independently recovered in this run. Do not assign a source-code or runner cause without fresh evidence. PRs #28 and #23 in OmniVault and PR #1 in the Aria repository were reported non-mergeable by GitHub at the time of inspection; reconcile their branch bases before review. All PRs remain drafts regardless of green CI.
+
+### Current apps, services and integration boundary
+
+- **Aria Nexus / AppDeploy:** the account currently lists one app, Aria Nexus (`aria-nexus-ei60dk`), deployment state `ready`, URL https://aria-nexus-ei60dk.v2.appdeploy.ai/, snapshot `1796137056147`. Latest QA reports zero frontend, backend and network errors. This confirms deployment/QA state, not production-grade integration completeness.
+- **Nexus Integration Hub:** its design explicitly limits this release to browser-local storage and manual status labels. It does not collect provider credentials, route provider requests, perform live provider health checks or provide shared cross-device storage. The backend currently exposes a health route and realtime subscription routes, not the Aria Connect gateway. A manually marked “Connected” item is not proof of an authenticated connection.
+- **Replit:** three editable apps are listed: `SlightCreepyInitialization`, `LuxuriousDarkDrawing` and `Janus-Omega-OS`. Publish checks returned `found: false` for all three. Searches for `MoneyFinder` and `Financial Navigator` returned no app, so their historical identity remains unresolved.
+- **Aria Integration Manager:** the private plugin artifact exists, but the plugin-management read reports it is not installed. The global permission default is “Allow low-risk actions.” This is not a live connector or shared integration service.
+- **Aria Core / Prompt Forge:** no separate repository named Aria Core or Aria Prompt Forge was discovered. The Janus runtime contains the Aria Core provider/chat foundation; `AriaEcosystems/aria-` is the existing Prompt Forge and Multi-AI provider workstream. The latter's mocked provider package CI is green; no live provider smoke test was run because it may make billable requests.
+
+### Security and reliability findings
+
+- **key-vault-hunter remains a critical release blocker.** Current source still simulates scan progress, private keys, addresses, balances, vulnerability findings and threat events. Its initial migration creates `found_keys.private_key` and broad public RLS policies. A later migration attempts to drop policy names that do not match the original policy names, and its replacement found-key policies permit unowned rows. PostgreSQL permissive policies are OR-combined. These are source-level findings only: no live Supabase project, policy state, migration history or database contents were inspected. Do not describe a production exposure as confirmed.
+- The tracked `.env` in key-vault-hunter contains only Vite client configuration values in the inspected copy, not a service-role secret. However, `.env` is not ignored by the current `.gitignore`; move sample values to `.env.example` and ignore local environment files as a separate reviewed hygiene change.
+- OmniVault remains local-first and has Android Keystore / portable encrypted backup work in its mainline, but direct LM Arena account acquisition is still blocked on an Arena-approved export/API or written authorization. File-based import remains the supported boundary.
+- Janus's provider-neutral runtime currently has OpenAI-compatible and native Anthropic adapters. Gemini, DeepSeek, xAI/Grok and non-compatible Ollama adapters, streaming, live provider health, and complete key rotation/recovery remain incomplete. The Prompt Forge/Multi-AI repository provides a separate provider-adapter workstream with mocked tests, not proof of live credentials or cross-project routing.
+- Community and Society remain separate browser/backend products with independent identity, persistence, moderation and operations work. Their production hosting, account recovery, retention/export/deletion, backup, moderation and incident-response gates remain open.
+
+### Full ecosystem backlog remains active
+
+The canonical inventory continues to include Aria Master Blueprint; Aria Connect; MoneyFinder / Financial Navigator; Aria Intelligence; Aria Sentinel; Opportunity Engine / Opportunity Finder; Business Builder; Marketplace; Archive; Discovery Lab; Life Manager; Navigator; Home; Health Companion; Learning Lab; Communications; Developer; Device Manager; Automation Studio; Media Studio; AI Foundry; specialized agents; and any newly discovered modules.
+
+Shared foundations remain: provider-independent routing/adapters, multi-AI collaboration, connectors, identity, permissions, approvals, audit, tasks, notifications, monitoring, encrypted storage, backup, sync, versioning, recovery, offline operation and cross-project coordination.
+
+Device/community scope remains: Janus OS and Android/Pandora Titan, built-in Aria, the Pip-Boy wearable survival tool (not a replica), Monolith rack-mounted charging/AI computer, OmniVault recovery across lost/replaced devices, Janus Community, Multicolored Hat Society, the Titan-only area, and the broader multicolored-hat learning, safety, utility and electronics ecosystem. These are planned capabilities unless separately supported by implementation and acceptance evidence. No physical hardware prototype or hardware acceptance was demonstrated.
+
+### Next coordinated work
+
+1. Keep the critical key-vault-hunter source findings blocked from release; prepare a reviewed, forward-only remediation that makes demo behavior unmistakable, removes simulated secret generation/persistence, corrects the exact broad RLS policies, preserves legacy rows while denying unowned access, and adds anonymous/cross-user policy tests. Do not touch the live Supabase project without separate authorization and verified access.
+2. Recover or reproduce the five Community/Society CI failures before changing source; the job logs were unavailable in this run.
+3. Resolve the missing read-only `CROSS_PROJECT_READ_TOKEN` through GitHub Actions Secrets, not chat.
+4. Reconcile OmniVault/Janus conversation-share PRs and complete physical Android acceptance.
+5. Define Aria Connect as a real authenticated backend contract with least-privilege connector adapters, secret lifecycle, approvals, audit and health verification; keep the current Nexus local registry accurately labelled.
+6. Identify MoneyFinder from actual source evidence and establish a project owner/repository only after identity is verified.
+7. Continue the planned module and hardware registers without representing unbuilt products or prototypes as shipped.
+
+No PR was merged, no release/tag was created, no workflow was manually dispatched, no production deployment or database was changed, no secret/account was connected, and no repository was transferred. The local environment still lacks a Rust toolchain; hosted CI is the verification source for Rust changes.
