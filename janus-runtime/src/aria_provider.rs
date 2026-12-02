@@ -839,7 +839,7 @@ mod tests {
         assert!(error.to_string().contains("256 KiB limit"));
     }
 
-#[tokio::test]
+    #[tokio::test]
     async fn rejects_json_escaping_expansion_over_provider_request_limit() {
         let content = "\"".repeat(MAX_PROVIDER_REQUEST_BYTES / 2 + 1);
         assert!(content.len() <= MAX_PROVIDER_REQUEST_BYTES);
