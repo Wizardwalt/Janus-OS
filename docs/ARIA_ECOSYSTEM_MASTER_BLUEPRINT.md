@@ -498,14 +498,13 @@ The repository trees contain no `CODEOWNERS` file on these default branches. The
 
 ### Open pull requests and exact-head CI
 
-There are now 24 currently open pull requests across these repositories; all 24 are drafts and remain unmerged. Exact-head workflow checks returned green for 17 PRs:
+There are now 24 currently open pull requests across these repositories; all 24 are drafts and remain unmerged. Exact-head workflow checks are currently green for 16 PRs:
 
-- Janus-OS: #78, #80, #79, #75, #57, #53 and #52.
+- Janus-OS: #80, #79, #75, #57, #53 and #52.
 - Janus Community: #27 and #26.
 - Multicolored Hat Society: #27.
 - OmniVault: #31, #27, #28, #26, #23 and #22.
 - Aria Prompt Forge / Multi-AI repository: #1.
-- Janus-OS #82: the new database-artifact guard is locally validated, but no hosted Actions run was returned for its head; keep CI status pending/unverified.
 
 Six PRs have failed workflow runs at their inspected heads:
 
@@ -513,7 +512,11 @@ Six PRs have failed workflow runs at their inspected heads:
 - Multicolored Hat Society #26, #25 and #24.
 - Janus Community #25 and #24.
 
-The GitHub job-log download endpoint returned 404 for the inspected failed Community/Society jobs, so the exact failing steps for those five older PRs could not be independently recovered in this run. Do not assign a source-code or runner cause without fresh evidence. PRs #28 and #23 in OmniVault and PR #1 in the Aria repository were reported non-mergeable by GitHub at the time of inspection; reconcile their branch bases before review. All PRs remain drafts regardless of green CI.
+The GitHub job-log download endpoint returned 404 for the inspected failed Community/Society jobs, so the exact failing steps for those five older PRs could not be independently recovered in this run. Do not assign a source-code or runner cause without fresh evidence.
+
+Two current heads have no hosted Actions run returned and are therefore not counted as green:
+- Janus-OS #78 now points to documentation-only head `63e793cb8db004847bd1904ba9e45ac968d75b22`. Its immediately preceding head `029d9083b819b08f97e568eea1787d8418ad9913` had successful JanusOS CI [46719376423](https://github.com/Wizardwalt/Janus-OS/actions/runs/46719376423) and Aria retry/idempotency [46719376461](https://github.com/Wizardwalt/Janus-OS/actions/runs/46719376461), but no run was returned for the latest documentation commit.
+- Janus-OS #82 points to `d11b670df3d45b2d66d382d5e954b05c53071110`. The newly added workflow is not yet present on `main), so its own PR has no hosted run; local YAML and path-diff behavior tests passed. PRs #28 and #23 in OmniVault and PR #1 in the Aria repository were reported non-mergeable by GitHub at the time of inspection; reconcile their branch bases before review. All PRs remain drafts regardless of green CI.
 
 ### Current apps, services and integration boundary
 
