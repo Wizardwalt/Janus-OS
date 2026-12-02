@@ -79,4 +79,29 @@ fn worker_fails_closed_when_expected_supervisor_pid_is_missing() {
             .contains("expected supervisor PID was not supplied"),
         "unexpected failure reason: {response}"
     );
+
+#[test]
+fn worker_rejects_invalid_or_mismatched_supervisor_pids() {
+    for expected_pid in ["", "0", "-1", "not-a-pid", "2147483648", "1"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_janus-plugin-worker"))
+            .env("JANUS_EXPECTED_PARENT_PID", expected_pid)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .output()
+            .expect("worker binary should start for supervisor PID validation");
+
+        assert!(
+            !output.status.success(),
+            "worker must reject invalid or mismatched supervisor PID {expected_pid:?}"
+        );
+        let response: Value = serde_json::from_slice(&output.stdout)
+            .expect("worker should return a JSON failure envelope");
+        assert_eq!(
+            response["status"],
+            "failure",
+            "unexpected response for supervisor PID {expected_pid:?}: {response}"
+        );
+    }
+}
 }
