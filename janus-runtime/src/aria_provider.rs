@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::{fs::OpenOptions, future::Future, io::Read, path::Path, pin::Pin, sync::Arc, time::Duration};
 
 const MAX_PROVIDER_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
+const MAX_PROVIDER_REQUEST_BYTES: usize = 256 * 1024;
 const MAX_ASSISTANT_MESSAGE_BYTES: usize = 64 * 1024;
 
 #[derive(Debug, Clone, Serialize)]
@@ -143,8 +144,7 @@ impl AriaModelProvider {
         &self,
         messages: &[AriaProviderMessage],
     ) -> Result<AriaProviderCompletion> {
-        ensure!(!messages.is_empty() && messages.len() <= 32,
-            "Aria provider request must contain 1..=32 messages");
+        validate_provider_messages(messages)?;
         let request = ChatCompletionRequest {
             model: &self.model,
             messages,
@@ -152,6 +152,7 @@ impl AriaModelProvider {
             max_tokens: 2048,
         };
         let body = serde_json::to_vec(&request).context("encoding Aria provider request")?;
+        ensure!(body.len() <= MAX_PROVIDER_REQUEST_BYTES, "Aria provider request exceeds the 256 KiB limit");
         let mut builder = self.client
             .post(self.endpoint.clone())
             .header(reqwest::header::CONTENT_TYPE, "application/json")
@@ -267,8 +268,7 @@ impl AriaAnthropicProvider {
     }
 
     async fn complete(&self, messages: &[AriaProviderMessage]) -> Result<AriaProviderCompletion> {
-        ensure!(!messages.is_empty() && messages.len() <= 32,
-            "Aria provider request must contain 1..=32 messages");
+        validate_provider_messages(messages)?;
         let mut system_parts = Vec::new();
         let mut input = Vec::new();
         for message in messages {
@@ -291,6 +291,7 @@ impl AriaAnthropicProvider {
             },
         };
         let body = serde_json::to_vec(&request).context("encoding Anthropic request")?;
+        ensure!(body.len() <= MAX_PROVIDER_REQUEST_BYTES, "Anthropic request exceeds the 256 KiB limit");
         let mut response = self.client.post(self.endpoint.clone())
             .header(reqwest::header::CONTENT_TYPE, "application/json")
             .header("x-api-key", &self.api_key)
@@ -350,6 +351,23 @@ pub fn provider_from_environment() -> Result<Option<Arc<dyn AriaChatProvider>>> 
             .map(|provider| Arc::new(provider) as Arc<dyn AriaChatProvider>)),
         other => bail!("unsupported JANUS_ARIA_PROVIDER_KIND value: {other}"),
     }
+}
+
+
+fn validate_provider_messages(messages: &[AriaProviderMessage]) -> Result<()> {
+    ensure!(
+        !messages.is_empty() && messages.len() <= 32,
+        "Aria provider request must contain 1..=32 messages"
+    );
+    let content_bytes = messages.iter().try_fold(0usize, |total, message| {
+        total.checked_add(message.content.len())
+            .ok_or_else(|| anyhow::anyhow!("Aria provider request size overflow"))
+    })?;
+    ensure!(
+        content_bytes <= MAX_PROVIDER_REQUEST_BYTES,
+        "Aria provider request exceeds the 256 KiB limit"
+    );
+    Ok(())
 }
 
 fn validate_endpoint(endpoint: &Url) -> Result<()> {
@@ -788,4 +806,79 @@ mod tests {
         std::fs::remove_file(&target).unwrap();
     }
 
+    #[tokio::test]
+    async fn rejects_oversized_openai_compatible_request_before_network_io() {
+        let provider = AriaModelProvider::new(
+            "http://127.0.0.1:1/v1/chat/completions",
+            "local-test".into(),
+            "test-model".into(),
+            None,
+        ).unwrap();
+        let error = provider.complete(&[
+            AriaProviderMessage {
+                role: "user".into(),
+                content: "x".repeat(MAX_PROVIDER_REQUEST_BYTES + 1),
+            },
+        ]).await.unwrap_err();
+        assert!(error.to_string().contains("256 KiB limit"));
+    }
+
+    #[tokio::test]
+    async fn rejects_oversized_anthropic_request_before_network_io() {
+        let provider = AriaAnthropicProvider::new(
+            "http://127.0.0.1:1/v1/messages",
+            "test-model".into(),
+            "test-key".into(),
+        ).unwrap();
+        let error = provider.complete(&[
+            AriaProviderMessage {
+                role: "user".into(),
+                content: "x".repeat(MAX_PROVIDER_REQUEST_BYTES + 1),
+            },
+        ]).await.unwrap_err();
+        assert!(error.to_string().contains("256 KiB limit"));
+    }
+
+    #[tokio::test]
+    async fn rejects_json_escaping_expansion_over_provider_request_limit() {
+        let content = "\"".repeat(MAX_PROVIDER_REQUEST_BYTES / 2 + 1);
+        assert!(content.len() <= MAX_PROVIDER_REQUEST_BYTES);
+
+        let provider = AriaModelProvider::new(
+            "http://127.0.0.1:1/v1/chat/completions",
+            "local-test".into(),
+            "test-model".into(),
+            None,
+        )
+        .unwrap();
+        let error = provider
+            .complete(&[AriaProviderMessage {
+                role: "user".into(),
+                content: content.clone(),
+            }])
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("256 KiB limit"));
+    }
+
+    #[tokio::test]
+    async fn anthropic_rejects_json_escaping_expansion_over_provider_request_limit() {
+        let content = "\"".repeat(MAX_PROVIDER_REQUEST_BYTES / 2 + 1);
+        assert!(content.len() <= MAX_PROVIDER_REQUEST_BYTES);
+
+        let provider = AriaAnthropicProvider::new(
+            "http://127.0.0.1:1/v1/messages",
+            "test-model".into(),
+            "test-key".into(),
+        )
+        .unwrap();
+        let error = provider
+            .complete(&[AriaProviderMessage {
+                role: "user".into(),
+                content,
+            }])
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("256 KiB limit"));
+    }
 }
