@@ -839,4 +839,46 @@ mod tests {
         assert!(error.to_string().contains("256 KiB limit"));
     }
 
+#[tokio::test]
+    async fn rejects_json_escaping_expansion_over_provider_request_limit() {
+        let content = "\"".repeat(MAX_PROVIDER_REQUEST_BYTES / 2 + 1);
+        assert!(content.len() <= MAX_PROVIDER_REQUEST_BYTES);
+
+        let provider = AriaModelProvider::new(
+            "http://127.0.0.1:1/v1/chat/completions",
+            "local-test".into(),
+            "test-model".into(),
+            None,
+        )
+        .unwrap();
+        let error = provider
+            .complete(&[AriaProviderMessage {
+                role: "user".into(),
+                content: content.clone(),
+            }])
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("256 KiB limit"));
+    }
+
+    #[tokio::test]
+    async fn anthropic_rejects_json_escaping_expansion_over_provider_request_limit() {
+        let content = "\"".repeat(MAX_PROVIDER_REQUEST_BYTES / 2 + 1);
+        assert!(content.len() <= MAX_PROVIDER_REQUEST_BYTES);
+
+        let provider = AriaAnthropicProvider::new(
+            "http://127.0.0.1:1/v1/messages",
+            "test-model".into(),
+            "test-key".into(),
+        )
+        .unwrap();
+        let error = provider
+            .complete(&[AriaProviderMessage {
+                role: "user".into(),
+                content,
+            }])
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("256 KiB limit"));
+    }
 }
