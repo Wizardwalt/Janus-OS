@@ -553,3 +553,33 @@ Device/community scope remains: Janus OS and Android/Pandora Titan, built-in Ari
 7. Continue the planned module and hardware registers without representing unbuilt products or prototypes as shipped.
 
 No PR was merged, no release/tag was created, no workflow was manually dispatched, no production deployment or database was changed, no secret/account was connected, and no repository was transferred. The local environment still lacks a Rust toolchain; hosted CI is the verification source for Rust changes.
+
+
+## Daily portfolio refresh — 2026-12-03
+
+This is a dated evidence snapshot, not a claim that planned products are implemented. The eight repositories currently visible to the connected GitHub account are:
+
+| Repository | Current main commit | Push CI evidence |
+|---|---|---|
+| Wizardwalt/Janus-OS | 15779a51a79cb19876106eb3db3c9b7e97a42e0f | JanusOS CI, Android APK and Aria retry/idempotency passed |
+| Wizardwalt/Janus-Omega-OS | 9ff78e28670937231b9aaffaf3b2f3a54aa1ad9b | JanusOS CI, recursive submodule verification and Android APK passed |
+| Wizardwalt/OmniVault-Android | c8e9979686394283f6d27978e38b6cc699d073e4 | Android build passed |
+| Wizardwalt/janus-community | 64d67ed4cb5004af7bc4a021cd4c43dff363fb20 | Backend and static-site checks passed |
+| Wizardwalt/multicolored-hat-society | 7fb8a44b823dce1c802fbf5c040acdb2e3934e9d | Backend and static-site checks passed |
+| Wizardwalt/key-vault-hunter | badcf659ecdd54947960264e26e6c27bd9dec6c9 | No push workflow run returned |
+| Wizardwalt/Puzzle- | 9a07dfb67906c925234364b13123863bca370480 | No push workflow run returned; keep isolated |
+| AriaEcosystems/aria- | fc6f855b8d1486380ef40b5aae0097a5f7814107 | Multi-AI provider package checks passed |
+
+The Janus-OS database-artifact guard is now present in draft PR #82 at head d11b670df3d45b2d66d382d5e954b05c53071110. Its hosted pull-request checks, including the new Runtime database artifact guard workflow, completed successfully. The PR remains unmerged and draft. The Community CORS allowlist change in PR #27 at 49c6a72bb3396552e465c6bcacad6ddb5dd2440f has passing backend and static-site checks and remains draft.
+
+OmniVault PR #30 is confirmed merged (2026-12-01). OmniVault PR #31 at 9289303d598525624531355c13b8c2b28e45e2be is open, draft, mergeable, and its Android build passed. It hardens duplicate-original discovery against symlinks; it does not complete the separate restore-root/no-replace work. Janus-OS PR #74 remains draft; cross-project verification still requires the read-only CROSS_PROJECT_READ_TOKEN. No merge was performed in this refresh.
+
+The current portfolio repository count is eight, but this is not the full product inventory. Aria Nexus remains an AppDeploy application; the private Aria Integration Manager is a separate plugin artifact. Replit inspection still identifies three editable apps (SlightCreepyInitialization, LuxuriousDarkDrawing and Janus-Omega-OS); no source evidence establishes which, if any, is the prior MoneyFinder app. No separate Aria Core repository was discovered; the Janus runtime and AriaEcosystems/aria- repository contain related but distinct implementation work.
+
+Security gate: key-vault-hunter issue #2 remains critical. The previous source-level findings (simulated scan/key claims, private-key persistence design, broad/incorrectly replaced RLS policies, weak API-key generation and environment-file hygiene) have not been revalidated against live Supabase state. No live database access or migration was attempted. Treat this application as non-production until a reviewed remediation and isolated policy tests pass.
+
+Integration gate: Aria Nexus's Integration Hub remains browser-local/manual-status functionality, not the authenticated shared Aria Connect service. Janus runtime has OpenAI-compatible and Anthropic provider adapters with local-fixture tests; additional Gemini, DeepSeek, xAI/Grok and non-compatible Ollama adapters, streaming, live provider health and operational key rotation/recovery remain incomplete. No billable live-provider test was run.
+
+The wider planned inventory remains active and includes all named product modules, shared foundations, Pandora Titan, Pip-Boy, Monolith, community/Titan-only experience, and multicolored-hat learning/safety/electronics work. None is promoted to shipped status without implementation and acceptance evidence. Puzzle- remains separate.
+
+Limitations: branch-protection reads remain unavailable to the connected GitHub integration (HTTP 403); no Rust toolchain is present in the local execution environment; MoneyFinder identity remains unresolved; physical device/hardware acceptance is not available. No production deployment, live database mutation, secret change, account connection, repository transfer, release or merge occurred in this refresh.
