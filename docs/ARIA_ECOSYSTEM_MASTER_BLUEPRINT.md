@@ -583,3 +583,31 @@ Integration gate: Aria Nexus's Integration Hub remains browser-local/manual-stat
 The wider planned inventory remains active and includes all named product modules, shared foundations, Pandora Titan, Pip-Boy, Monolith, community/Titan-only experience, and multicolored-hat learning/safety/electronics work. None is promoted to shipped status without implementation and acceptance evidence. Puzzle- remains separate.
 
 Limitations: branch-protection reads remain unavailable to the connected GitHub integration (HTTP 403); no Rust toolchain is present in the local execution environment; MoneyFinder identity remains unresolved; physical device/hardware acceptance is not available. No production deployment, live database mutation, secret change, account connection, repository transfer, release or merge occurred in this refresh.
+
+
+## Daily portfolio refresh — 2026-12-04
+
+This snapshot records a fresh read-only refresh. It does not claim the planned product backlog is shipped.
+
+### Verified current evidence
+- GitHub account inventory currently returns eight repositories: Wizardwalt/Janus-OS, Wizardwalt/Janus-Omega-OS, Wizardwalt/OmniVault-Android, Wizardwalt/janus-community, Wizardwalt/multicolored-hat-society, Wizardwalt/key-vault-hunter, Wizardwalt/Puzzle-, and AriaEcosystems/aria-. Puzzle- remains separately tracked.
+- Janus-OS PR #82 remains open, draft, unmerged and mergeable at `d11b670df3d45b2d66d382d5e954b05c53071110`. Exact-head pull-request workflow runs 46940561707 (Aria chat retry/idempotency), 46940561779 (JanusOS CI), and 46940561894 (Runtime database artifact guard) all completed successfully. The new guard is read-only and the existing `janus.db` remains untouched.
+- Janus-OS PR #78 remains open, draft and unmerged at `f6ee3d61b013e1db0afc683c77800effd5bdf855`. The canonical blueprint file was re-fetched from that branch; its current blob SHA is recorded by the repository API. The latest commit has no exact-head CI run confirmed in this refresh.
+- key-vault-hunter issue #2 remains open and critical. The source findings are not proof of live Supabase exposure. No live project policies, database contents or migration state were inspected; no production database changes were attempted.
+- AppDeploy currently lists one app, Aria Nexus (`aria-nexus-ei60dk`), status ready at https://aria-nexus-ei60dk.v2.appdeploy.ai/, snapshot `1796137056147`. Its latest QA response reports no frontend, backend or network errors. This is an AppDeploy snapshot/QA result, not proof of production-grade Aria Connect.
+- Replit currently lists three editable apps: SlightCreepyInitialization, LuxuriousDarkDrawing and Janus-Omega-OS. No MoneyFinder identity was established.
+- The tracked key-vault-hunter `.env` contains only the three Vite Supabase client configuration names; no service-role variable was present. Its `.gitignore` does not currently ignore environment files. Keep the issue's environment-file hygiene item open; do not treat client-visible publishable configuration as a service-role leak.
+
+### Portfolio boundaries and active backlog
+The complete living inventory remains the previously recorded products, planned modules, provider adapters, shared identity/permissions/approvals/audit/tasks/notifications/monitoring, encrypted storage/backup/sync/versioning/recovery/offline operation, Janus/Pandora Titan, Pip-Boy, Monolith, both communities and the Titan-only area. Aria remains the central intelligence; Aria Nexus the command center; Aria Connect the shared infrastructure target; OmniVault the persistent memory/recovery layer. Wizardwalt remains founder/owner and repositories remain separate. No organization transfer is planned without verified backups.
+
+### Next coordinated work
+1. Keep key-vault-hunter blocked from production; prepare a reviewed forward-only security remediation and isolated policy tests. Live Supabase inspection/migration requires separately authorized access.
+2. Verify exact-head CI for the latest blueprint commit and retain PR #78 as draft until reviewed.
+3. Obtain a narrowly scoped read-only `CROSS_PROJECT_READ_TOKEN` through GitHub Actions Secrets; never put it in chat.
+4. Reproduce Community/Society CI failures from current job logs before editing source.
+5. Continue OmniVault restore-root/no-replace and physical Android acceptance work.
+6. Define Aria Connect's authenticated backend contract and reconcile the Nexus local catalog with real connector state.
+7. Identify MoneyFinder only from source evidence.
+
+No merge, deployment, release, secret change, account connection, live database mutation, repository transfer or production-setting change occurred in this refresh. Rust/Cargo is unavailable in the local execution environment; use hosted CI for Rust verification. Branch-protection reads remain unavailable to the connected GitHub integration.
