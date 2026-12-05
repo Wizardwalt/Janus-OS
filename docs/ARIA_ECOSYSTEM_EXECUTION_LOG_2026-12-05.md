@@ -69,3 +69,38 @@ Next dependencies:
 6. Continue the complete module and hardware/community backlog, tracking each item with the evidence-based status vocabulary in the Master Blueprint.
 
 No PR was merged, no production deployment or database was changed, no secrets or accounts were connected, no repository was transferred, and no production setting was modified in this execution.
+
+
+## Ecosystem-wide refresh — 2026-12-05, 10:22–10:25 Pacific
+
+### Accessible repository inventory
+
+The linked GitHub account currently exposes seven Wizardwalt repositories and one AriaEcosystems organization repository: `Janus-OS`, `Janus-Omega-OS`, `OmniVault-Android`, `janus-community`, `multicolored-hat-society`, `key-vault-hunter`, `Puzzle-`, and `AriaEcosystems/aria-`. All report default branch `main`, non-archived, with current account permissions including admin/push. The GitHub org-membership listing returned no organizations while the organization repository remains directly accessible; account/org membership metadata is inconsistent and needs separate verification. No other repository is implied absent.
+
+### Exact-head CI snapshot
+
+| Repository / work | Head | Result |
+|---|---|---|
+| Janus OS master blueprint PR #78 | `a4952702f491a6cee71098b03f37dfbee04b6473` | JanusOS CI and Aria chat retry/idempotency workflows passed. |
+| Aria Connect contract PR #6 | `f5d7c554f27198f066adfd46294305e6839d5416` | Multi-AI provider package checks passed. Docs-only contract PR has no associated pull_request workflow run. |
+| OmniVault Android PR #31 | `9289303d598525624531355c13b8c2b28e45e2be` | Android build passed. This is not physical-device restore acceptance. |
+| Janus Community PR #26 | `27bc9e3637fef2470318357a6be5d8c34bbda906` | Static site checks passed; backend workflow failed at `cargo fmt --check`. The reported diffs were formatting-only in `backend/tests/external_identity_mapping.rs`. |
+| Multicolored Hat Society PR #27 | `920f64174db3222542c7ab446488644cdbb6fbe0` | Static site and backend checks passed. |
+| Key Vault Hunter PR #4 | `2c29841adcf4e22f698952a70b43a21ed99475e4` | Puzzle manifest validation and app build/test workflows passed. |
+| Janus Omega OS | PR #9 is closed | Prior lineage verification PR is closed; this refresh did not establish a new exact-main CI result. |
+
+### Safe changes made during this run
+
+1. Updated this master blueprint on branch `docs/aria-ecosystem-master-blueprint` with the canonical cross-project repository inventory, complete planned product/capability backlog, shared-foundation acceptance gates and portfolio coordination rules. Commit: `d128efb42faf71df3fcd251a432b68009c1b361b`. This is documentation-only and remains in draft PR #78.
+2. In `Wizardwalt/janus-community`, corrected two `cargo fmt` issues in `backend/tests/external_identity_mapping.rs` on branch `fix/privacy-first-profile-defaults-2026-11-26`. Commit: `85c4ebf9c863d4f351f0a482990eca9912494558`. The change only wraps the long assertion and removes an extra blank line. No test result for this new head was available at log time; do not call the backend check fixed until CI reruns.
+3. Key Vault Hunter PR #4 already includes removal of the legacy simulated scan hook. Its current head and successful build/test evidence are recorded above. No real search was run.
+
+### Current blockers and next actions
+
+- Re-query PR #26 CI on commit `85c4ebf9c863d4f351f0a482990eca9912494558`; if no run starts, use the PR's normal GitHub checks or request a workflow run only if permitted. Then fix any actual remaining errors, not speculative ones.
+- Inspect and reconcile all draft PRs across Janus OS, OmniVault, both community projects, Aria Core/Prompt Forge and Key Vault Hunter. Passing CI on one branch does not validate sibling branches or main.
+- Aria Connect PR #6 is a contract document, not a deployed shared service. Implement a small, tested authenticated service only after reviewing its contract against Janus, OmniVault, Prompt Forge and Nexus.
+- Refresh the live Nexus deployment/QA state through AppDeploy before asserting it remains healthy; prior evidence is from the 2026-12-05 check above.
+- Inspect Janus Omega OS versus Janus OS history and code before any repository ownership or consolidation change.
+- Re-establish MoneyFinder's actual source identity; the Replit app ID/title mismatch remains unresolved.
+- No repo was transferred, no PR merged, no deployment or production data/settings changed, and no external account or secret was connected.
