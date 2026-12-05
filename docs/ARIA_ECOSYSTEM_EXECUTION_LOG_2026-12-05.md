@@ -92,7 +92,7 @@ The linked GitHub account currently exposes seven Wizardwalt repositories and on
 ### Safe changes made during this run
 
 1. Updated this master blueprint on branch `docs/aria-ecosystem-master-blueprint` with the canonical cross-project repository inventory, complete planned product/capability backlog, shared-foundation acceptance gates and portfolio coordination rules. Commit: `d128efb42faf71df3fcd251a432b68009c1b361b`. This is documentation-only and remains in draft PR #78.
-2. In `Wizardwalt/janus-community`, corrected two `cargo fmt` issues in `backend/tests/external_identity_mapping.rs` on branch `fix/privacy-first-profile-defaults-2026-11-26`. Commit: `85c4ebf9c863d4f351f0a482990eca9912494558`. The change only wraps the long assertion and removes an extra blank line. No test result for this new head was available at log time; do not call the backend check fixed until CI reruns.
+2. In `Wizardwalt/janus-community`, corrected two `cargo fmt` issues in `backend/tests/external_identity_mapping.rs` on branch `fix/privacy-first-profile-defaults-2026-11-26`. Commit: `85c4ebf9c863d4f351f0a482990eca9912494558`. The change only wraps the long assertion and removes an extra blank line. Fresh PR CI on this head: static site checks passed (run 47553446829); backend formatting passed and Clippy was still running at the time of this record (run 47553446811). Backend integration tests and release build had not yet completed; do not call the backend check fully green until the run concludes.
 3. Key Vault Hunter PR #4 already includes removal of the legacy simulated scan hook. Its current head and successful build/test evidence are recorded above. No real search was run.
 
 ### Current blockers and next actions
