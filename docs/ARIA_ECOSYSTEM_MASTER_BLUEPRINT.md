@@ -635,3 +635,59 @@ No merge, deployment, release, secret change, account connection, live database 
 4. Continue the Aria Connect shared authenticated integration backend, OmniVault recovery hardening, cross-project read-only CI access, and the full previously approved product/device/community backlog.
 
 No production deployment, live database mutation, secret change, repository transfer, merge or production-setting change was performed in this update.
+
+
+## 10. Canonical ecosystem backlog register — 2026-12-05
+
+This register is intentionally broader than the repositories currently visible to the connected GitHub account. Product names below are retained as distinct backlog entries; a name does not imply a separate repository, shipped application, or completed feature. Statuses are evidence-based and must be advanced only when implementation and verification exist.
+
+### 10.1 Repository and product inventory
+
+| Asset | Current known location | Status / next verification |
+|---|---|---|
+| Janus OS | `Wizardwalt/Janus-OS` | Active platform repository. Multiple runtime, security, device and OmniVault integration PRs remain open/draft. Inspect each branch against current main before review or merge. |
+| Janus Omega OS | `Wizardwalt/Janus-Omega-OS` | Separate active repository. Preserve history; perform source/history lineage comparison with Janus OS before any consolidation decision. |
+| OmniVault Android | `Wizardwalt/OmniVault-Android` | Active Android repository. Encryption, archive import/export, symlink-safe restore, encrypted sharing and recovery work remain under review. Android build passed on PR #31 head; full physical-device acceptance remains unverified. |
+| Janus Community | `Wizardwalt/janus-community` | Active private repository. Identity/profile and CORS changes remain draft. PR #26 backend CI currently fails formatting in `backend/tests/external_identity_mapping.rs`; a formatting-only correction was committed to its branch and needs a fresh CI result. |
+| Multicolored Hat Society | `Wizardwalt/multicolored-hat-society` | Active private repository. Live public discussion API integration and privacy/lab validation PRs remain draft; PR #27 static and backend CI passed on its recorded head. |
+| Key Vault Hunter | `Wizardwalt/key-vault-hunter` | Active private repository. Bitcoin Puzzle 160 research product plus separate, disabled self-custody wallet foundation. PR #4 app build and puzzle tests passed on head `2c29841adcf4e22f698952a70b43a21ed99475e4`; PR #3 fail-closed database migration is separate and draft. No actual long-range search has run; no wallet is operational. |
+| Puzzle investigations | `Wizardwalt/Puzzle-` | Separate private repository and workstream. Do not merge its data, secrets, compute or issue backlog into Aria products without explicit direction. |
+| Aria Core / Prompt Forge / Nexus foundation | `AriaEcosystems/aria-` | Active private repository. Prompt Forge foundation PR #1 and Aria Connect contract PR #6 remain draft. Nexus, Multi-AI adapter and mission export PRs #2–#5 are closed; closure alone is not a production-release claim. |
+| Aria Master Blueprint | `Wizardwalt/Janus-OS/docs/ARIA_ECOSYSTEM_MASTER_BLUEPRINT.md` | This document; planning and evidence register. Keep it synchronized with the canonical backlog and execution log. |
+| Aria Nexus | AppDeploy app `aria-nexus-ei60dk` | Last recorded live check on 2026-12-05: deployment ready; QA reported zero frontend, backend and network errors. Browser-local status records are not verified connector health. |
+| Aria MoneyFinder | Previously associated with Replit app ID `64396e2c-6e8d-44cd-a81f-44bccbb98504` | Identity and ownership of that app remain unverified; do not assume it is MoneyFinder until source and app metadata are inspected. |
+
+### 10.2 Application and capability backlog
+
+All entries below remain roadmap scope unless a linked repository, source path, test and release record prove otherwise.
+
+- **Central intelligence and control:** Aria, Aria Core, Aria Nexus, Aria Master Blueprint, Aria Intelligence, specialized agents and multi-agent coordination.
+- **Shared infrastructure:** Aria Connect, Integration Manager, provider gateway/adapters, connector registry, identity integration, authorization, consent, approvals, audit, tasks, notifications, monitoring, policy enforcement and cross-project coordination.
+- **AI providers:** OpenAI, Claude/Anthropic, Gemini, DeepSeek, Grok/xAI, Ollama and future local/hosted providers. Preserve provider-neutral contracts; distinguish implemented adapters from planned adapters and live account connectivity.
+- **Memory and data:** OmniVault, Archive, encrypted storage, portable memory formats, import/export, backup, sync, versioning, conflict handling, offline operation, restore drills and device-loss recovery.
+- **Finance and opportunity:** MoneyFinder, Financial Navigator, Opportunity Engine, Opportunity Finder, Business Builder and Marketplace.
+- **Knowledge and protection:** Sentinel, Discovery Lab, research/intelligence services, provenance and source archive.
+- **Personal and everyday services:** Life Manager, Navigator, Home, Health Companion, Learning Lab and Communications.
+- **Creation and technical tools:** Developer, Device Manager, Automation Studio, Media Studio and AI Foundry.
+- **Operating systems and hardware:** Janus OS, Janus Omega OS, Android/Pandora Titan experience, built-in Aria assistant, Pip-Boy wearable survival-tool interface and Monolith rack-mounted charging/AI computer.
+- **Community and learning:** Janus Community, Multicolored Hat Society, public forums, Titan-only community area, multicolored-hat learning, safe computing, everyday utility and electronics ecosystem.
+
+### 10.3 Shared foundation acceptance gates
+
+1. Provider adapters are independently testable, replaceable and explicit about capabilities, timeouts, cancellation and errors. No provider key enters browser code, localStorage, logs or portable memory exports.
+2. Identity and authorization are explicit, owner-scoped and least-privilege. Consent is scoped, revocable and auditable; user confirmation gates consequential external actions.
+3. Every connector distinguishes disconnected, configured, authenticated, reachable, degraded and failed states. A manually selected status is never represented as a verified connection.
+4. Tasks have durable IDs, ownership, idempotency, cancellation, checkpointing and auditable state transitions. No fabricated background progress.
+5. Sensitive memory and archives are encrypted with documented key lifecycle, export, rotation, recovery and deletion semantics. Backup success is not restore success; restore must be tested.
+6. Offline and sync behavior is explicit. Local-only, pending replication and replicated states are distinct.
+7. Observability excludes secrets and private key material; logs are bounded, access-controlled and retention-aware.
+8. Each product has build, automated tests, security checks, accessibility checks, real-versus-mock integration inventory, release evidence and rollback/recovery instructions.
+
+### 10.4 Portfolio coordination rules
+
+- Keep founder/owner Wizardwalt and the existing repository ownership/history intact. Do not transfer, rename, merge or delete repositories as an inventory shortcut.
+- Preserve `Puzzle-` as a separate workstream.
+- Treat closed PRs as closed work items, not proof of deployed capability.
+- Prefer one canonical implementation per shared capability, but do not consolidate repositories until history, branches, tags, issues, PRs, releases, settings and verified backups are accounted for.
+- Each execution log must record exact repository, branch, head SHA, changed paths, test names/results, CI run URLs, deployment evidence and blockers.
+- Never merge draft work, deploy, mutate production settings/data, connect accounts or expose credentials without explicit authorization.
