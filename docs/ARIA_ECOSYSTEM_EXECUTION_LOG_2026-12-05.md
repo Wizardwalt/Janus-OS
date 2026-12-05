@@ -45,14 +45,25 @@ Source inspection confirms the Integration Hub is intentionally browser-local: p
 
 The live app was inspected only. No source was changed and no deployment was made.
 
+## Aria Connect contract work
+
+- Repository: [AriaEcosystems/aria-](https://github.com/AriaEcosystems/aria-)
+- Draft PR: [#6 — Shared authenticated service contract](https://github.com/AriaEcosystems/aria-/pull/6)
+- Branch: `docs/aria-connect-contract-20261205`
+- Commit: `f5d7c554f27198f066adfd46294305e6839d5416`
+- File: `docs/architecture/aria-connect-contract.md`
+- Change: 189 lines of documentation defining service boundaries, identity integration, consent and least-privilege authorization, server-side secret handling, connector/model adapter contracts, versioned API routes, task/event coordination, audit, security controls, delivery phases and acceptance criteria.
+
+This is a documentation-only specification. PR #6 is draft and unmerged. The GitHub API reported no pull-request workflow run for this docs-only commit. The branch compare reports one commit ahead of main and zero commits behind. No Aria Connect backend, database, live connector, credential or deployment is claimed.
+
 ## Portfolio direction and next dependencies
 
 The full Aria Ecosystem inventory remains active, including Janus OS/Janus Omega OS, OmniVault, Janus Community, Multicolored Hat Society, Aria Core, Aria Nexus, Aria Connect, Prompt Forge, MoneyFinder/Financial Navigator, Intelligence, Sentinel, Opportunity Engine, Business Builder, Marketplace, Archive, Discovery Lab, Life Manager, Navigator, Home, Health Companion, Learning Lab, Communications, Developer, Device Manager, Automation Studio, Media Studio, AI Foundry, specialized agents, Pandora Titan, Pip-Boy wearable concept, Monolith, and the broader community/device/learning ecosystem.
 
 Next dependencies:
 1. Keep Key Vault Hunter non-production; complete review and design owner-scoped server-side access before restoring any browser access.
-2. Define Aria Connect's authenticated service contract, identity/consent scopes, provider adapters, secret isolation, approvals, audit, health checks and contract tests.
-3. Extend Nexus only after the shared contract is defined; keep manual/local status distinct from verified connector state.
+2. Review PR #6 against Janus, OmniVault, Prompt Forge and Nexus implementations; then choose the smallest secure service implementation.
+3. Extend Nexus only after the shared contract is implemented and tested; keep manual/local status distinct from verified connector state.
 4. Continue OmniVault encryption, import/export, backup/restore and Android acceptance work.
 5. Reconcile cross-project CI access using a narrowly scoped read-only GitHub Actions secret; never put tokens in chat.
 6. Continue the complete module and hardware/community backlog, tracking each item with the evidence-based status vocabulary in the Master Blueprint.
