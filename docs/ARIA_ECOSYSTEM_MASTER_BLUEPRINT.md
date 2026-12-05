@@ -611,3 +611,27 @@ The complete living inventory remains the previously recorded products, planned 
 7. Identify MoneyFinder only from source evidence.
 
 No merge, deployment, release, secret change, account connection, live database mutation, repository transfer or production-setting change occurred in this refresh. Rust/Cargo is unavailable in the local execution environment; use hosted CI for Rust verification. Branch-protection reads remain unavailable to the connected GitHub integration.
+
+## December 5, 2026 execution update
+
+### Key Vault Hunter security remediation
+
+- Repository: [Wizardwalt/key-vault-hunter](https://github.com/Wizardwalt/key-vault-hunter)
+- Draft PR: [#3: fail-closed client access until owner policies are ready](https://github.com/Wizardwalt/key-vault-hunter/pull/3)
+- Branch: `security/deny-client-db-access-until-owner-policies-20261205`
+- Latest commit: `a900014d243358f4c02bd43441bad4512d25f99a`
+- Added forward-only migration: `supabase/migrations/20261205000000_security_lockdown_until_owner_policies.sql`
+- Added isolated SQL assertions: `supabase/tests/security_lockdown.sql`
+- Scope: enable RLS and add a restrictive deny-all policy for Supabase `anon` and `authenticated` roles on the 25 known application/security tables. The restrictive policy is AND-combined with existing permissive policies, so legacy policy-name mismatches do not leave a client access path open.
+- Data handling: migration preserves existing rows and does not drop or rewrite legacy policies.
+- Operational boundary: migration has not been applied to any live Supabase project. Once applied, browser-client data access to these tables will be denied until reviewed owner-scoped policies and server-side access are implemented. Keep Key Vault Hunter non-production.
+- Validation: files were re-fetched from the branch and blob SHAs verified. No isolated PostgreSQL/Supabase test database is connected, so migration/test execution is pending. No CI run was returned for this commit. PR remains draft and unmerged.
+
+### Ecosystem-wide next dependencies
+
+1. Complete isolated SQL validation and security review of Key Vault Hunter PR #3 before any migration rollout.
+2. Replace simulated scan/key-discovery and vulnerability findings with clearly labeled demo behavior until authorized real capabilities exist; do not generate, collect, store, export or display real private keys.
+3. Implement owner-scoped, authenticated server-side APIs and policy tests before restoring client data access.
+4. Continue the Aria Connect shared authenticated integration backend, OmniVault recovery hardening, cross-project read-only CI access, and the full previously approved product/device/community backlog.
+
+No production deployment, live database mutation, secret change, repository transfer, merge or production-setting change was performed in this update.
