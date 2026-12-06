@@ -691,3 +691,53 @@ All entries below remain roadmap scope unless a linked repository, source path, 
 - Prefer one canonical implementation per shared capability, but do not consolidate repositories until history, branches, tags, issues, PRs, releases, settings and verified backups are accounted for.
 - Each execution log must record exact repository, branch, head SHA, changed paths, test names/results, CI run URLs, deployment evidence and blockers.
 - Never merge draft work, deploy, mutate production settings/data, connect accounts or expose credentials without explicit authorization.
+
+
+## 11. Canonical portfolio refresh — 2026-12-06
+
+This section supplements the initial inventory with a live GitHub visibility check. It is a repository/PR inventory, not a full source audit of every project.
+
+### 11.1 Verified repository inventory
+
+| Repository | Ownership / visibility | Current observed work | Status boundary |
+|---|---|---|---|
+| `Wizardwalt/Janus-OS` | Founder-owned, public | Master blueprint PR #78; device dashboard PR #75; provider payload hardening #80; plugin supervisor fail-closed test #79; OmniVault/Aria handoff PRs #53, #57, #74 | Multiple draft PRs. Review exact-head CI and dependencies before merge; no product-wide completion claim. |
+| `Wizardwalt/Janus-Omega-OS` | Founder-owned, public | Repository accessible; no open PR returned in this scan | Relationship to Janus-OS and current runtime status remain to be compared. Preserve independently. |
+| `Wizardwalt/OmniVault-Android` | Founder-owned, private | PRs #22, #23, #26, #27, #28, #31 | Archive integrity, recovery and consent-based Aria handoff work remain draft; physical-device round trip and exact-head CI must be checked. |
+| `Wizardwalt/janus-community` | Founder-owned, private | PRs #24–#27 | OIDC identity, CORS, moderation/audit and operations baseline remain draft; no production identity deployment verified. |
+| `Wizardwalt/multicolored-hat-society` | Founder-owned, private | PRs #24–#27 | Public discussion API, profile privacy and lab validation work remain draft; no Titan-only area acceptance verified. |
+| `Wizardwalt/key-vault-hunter` | Founder-owned, private | PR #3 fail-closed data-access boundary; PR #4 Bitcoin Puzzle 160 catalog/search foundation and separate wallet foundation | Keep puzzle-search product separate from Aria; no actual full search or operational self-custody wallet claimed. |
+| `Wizardwalt/Puzzle-` | Founder-owned, private | Repository accessible; no open PR returned | Separate puzzle investigation and sensitive compute/data; do not fold into Aria product inventory or expose key material. |
+| `AriaEcosystems/aria-` | AriaEcosystems organization, private | PR #1 Prompt Forge foundation; PR #6 Connect service contract; PR #7 Connect implementation | PR #7 has OIDC, PostgreSQL sessions, tenant authorization and Nexus integration work; remains draft/unmerged. |
+
+The organization search returned one repository, `AriaEcosystems/aria-`. The founder-owned repository search returned the seven repositories listed above. This is the set visible to the connected GitHub account in this scan, not a guarantee that no other apps, local projects or third-party services exist.
+
+### 11.2 Product and service inventory — canonical backlog
+
+The repository names above are not the whole ecosystem. Maintain these product families even where no standalone repository has yet been verified:
+
+- **Central intelligence and orchestration:** Aria, Aria Core, Aria Nexus, Aria Intelligence, specialized agents, multi-agent coordination, Aria Master Blueprint.
+- **Shared services:** Aria Connect, Aria Integration Manager, provider-independent AI gateway, connector/app directory, identity, tenant membership, permissions, approvals, consent, audit, tasks, notifications, monitoring, policy and cross-project coordination.
+- **Providers and model collaboration:** OpenAI, Claude/Anthropic, Gemini, DeepSeek, Grok/xAI, Ollama and future providers; provider adapters, hybrid collaboration, budget/cost controls, capability discovery and local model operation.
+- **Memory and resilience:** OmniVault, Archive, import/export, encrypted storage, backup, synchronization, versioning, conflict resolution, offline mode, portability, device-loss recovery and tested restore.
+- **Finance and commerce:** MoneyFinder / Financial Navigator, Opportunity Engine / Opportunity Finder, Business Builder and Marketplace.
+- **Intelligence and safety:** Aria Sentinel, Discovery Lab, research/provenance, safe computing and learning.
+- **Personal services:** Life Manager, Navigator, Home, Health Companion, Learning Lab and Communications.
+- **Creation and operations:** Developer, Device Manager, Automation Studio, Media Studio, AI Foundry and Prompt Forge.
+- **Devices and community:** Janus OS, Janus-Omega-OS, Android/Pandora Titan, Pip-Boy-style one-handed wearable survival tool (not a replica), Monolith rack-mounted charging/AI computer, built-in Aria, Janus Community, Multicolored Hat Society, public forums and Titan-only community area.
+
+### 11.3 Current Aria Connect evidence update
+
+Aria Connect PR #7 exact head `fce6bdace2ca7142cc79e25cc0f5cd316f7d3c88` has 48 commits beyond the previously recorded `eca0de0b42529f03f324e68aee8f6e60aedf8016`. The push-triggered GitHub Actions run [47668355358](https://github.com/AriaEcosystems/aria-/actions/runs/47668355358) passed **114 tests, 0 failed, 0 skipped**. Its log confirms PostgreSQL 16 integration coverage for opaque encrypted sessions, session rotation/logout, PKCE consumption, consent isolation and atomic audit.
+
+The branch now includes an HTTP login/callback/session/logout boundary, CSRF validation, issuer-scoped tenant membership resolution, tenant-scoped capability authorization, API guard and Aria Nexus server injection points. This is implementation/CI evidence, not a deployed identity service. The PR remains draft and unmerged. No real Keycloak issuer, production KMS, persistent database, production role, production deployment, or live credentials were configured. Pull-request-event CI was not returned for this head at the time of the refresh; only the successful push run is claimed.
+
+### 11.4 Portfolio-wide next actions
+
+1. Keep PR #7 draft until exact-head PR CI, independent security review, real issuer/JWKS smoke tests, KMS/key lifecycle, production database controls and logout/refresh/recovery gates are complete.
+2. Refresh exact-head CI and blockers for the active Janus, OmniVault, Community, Society and Key Vault Hunter PRs; resolve dependencies before proposing merges.
+3. Compare Janus-OS and Janus-Omega-OS histories and unique features without transferring or consolidating repositories.
+4. Inspect the current Aria Nexus deployment and AppDeploy project; do not equate repository integration code with a deployed configuration.
+5. Resolve MoneyFinder app identity/ownership from source metadata before associating the remembered Replit app ID with the product.
+6. Add repository/app-level status evidence for Aria Integration Manager, Aria Core, Financial Navigator and each planned module; mark unimplemented modules as roadmap, not existing products.
+7. Preserve Puzzle- and Key Vault Hunter puzzle research boundaries; do not mix puzzle secrets, wallet custody or search operations into Aria Connect.
