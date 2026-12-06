@@ -176,3 +176,27 @@ Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/
 - PR #7 remains open and draft. No merge, production deployment, external identity account, credentials, paid service, or database was created or changed.
 - Remaining production gates: real Keycloak issuer/JWKS/key-rotation integration; HTTP Authorization Code callback and server-side code exchange; session lifecycle/logout/refresh-token rotation; trusted issuer-scoped principal and tenant mapping; production transactional consent/transaction storage with encryption and atomic replay prevention; durable append-only redacted audit/outbox processing; secret brokerage; MFA/recovery and operational hardening; independent security review.
 - The transaction and consent modules define security-critical storage contracts only. The in-memory implementations are test fixtures, not production persistence. No production readiness claim is made.
+
+
+## Aria Connect PostgreSQL persistence increment — 2026-12-06, 05:18 Pacific
+
+- Updated [Aria Connect PR #7](https://github.com/AriaEcosystems/aria-/pull/7); it remains open and draft.
+- Exact branch head: `699835a6fdd6cb2949935db67e46c6ce80f1f92f`.
+- Added `packages/connect/migrations/001_connect_persistence.sql`:
+  - trusted OIDC client/redirect registry;
+  - hashed-state OIDC transaction table with encrypted-verifier ciphertext column and expiry index;
+  - server-owned capability/resource registry;
+  - tenant/subject-bound consent grant table and indexes;
+  - append-only security audit event table with a mutation-rejection trigger.
+- Added `packages/connect/src/postgres-store.js`:
+  - injected PostgreSQL Pool interface; no database credentials or pool are embedded;
+  - parameterized SQL only;
+  - injected envelope encryption/decryption for PKCE verifier;
+  - transaction consumption selects/locks the exact state/client/redirect row, decrypts before delete, and rolls back on decryption failure;
+  - grant and redacted audit event are committed in one transaction;
+  - revocation update binds grant, subject and tenant, only revokes active unexpired grants, and commits its audit event atomically.
+- Added `packages/connect/test/postgres-store.test.js` for query contracts, encrypted storage, row-lock/consume order, decryption-failure rollback, audit-failure rollback, and tenant-bound revocation.
+- Updated Connect deployment documentation with runtime database-role and registry seeding requirements.
+- CI: GitHub Actions [run 47654107836](https://github.com/AriaEcosystems/aria-/actions/runs/47654107836) passed dependency installation and the full Node test suite on exact head `699835a6fdd6cb2949935db67e46c6ce80f1f92f`; live provider smoke was skipped.
+- Scope boundary: schema migration is not applied to any database. Tests use a query-contract fake; PostgreSQL concurrency/isolation and migration integration tests remain open. No database, KMS, Keycloak realm, credentials, hosting, deployment, or production settings were provisioned or changed.
+- Next: add real PostgreSQL integration tests against disposable CI database service, test concurrent one-time PKCE consumption and concurrent revocation, verify schema constraints/append-only permissions, then implement authorization-code callback and token exchange with a real configured Keycloak test issuer only after approved credentials and test environment are available.
