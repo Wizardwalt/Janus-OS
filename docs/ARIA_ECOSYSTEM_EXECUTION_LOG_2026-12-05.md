@@ -155,3 +155,7 @@ Workflow run [47651078273](https://github.com/AriaEcosystems/aria-/actions/runs/
 - Prior-context retrieval found no selected managed identity/OIDC provider and no connected identity project. Therefore this increment deliberately does not select Supabase/Auth0/Clerk/Keycloak or another provider, add dependencies, or provision an account.
 - Remaining hard gates: choose/reuse a verified OIDC issuer; wire a maintained verifier implementation with strict algorithm/JWKS policy; map tenant identity from trusted claims or server-side membership; persist consent and revocation; add append-only redacted audit; implement service endpoints and integration tests.
 - No secrets or credentials used; no production service, database, deployment, settings, or repository ownership changed.
+
+### Aria Connect identity-adapter CI completion
+
+Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/47651344104) completed successfully on exact PR #7 head `eb5fd16e11e1fd49936f31dc596291db2d875d48`. The `provider-tests` job passed, including the repository Node test suite with the new OIDC adapter contract tests. The live provider smoke step was skipped. This verifies the mocked contract and existing test suite only; it does not verify a real issuer, JWT signature/JWKS validation implementation, or production authentication.
