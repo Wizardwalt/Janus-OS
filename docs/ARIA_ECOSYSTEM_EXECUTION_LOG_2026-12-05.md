@@ -159,3 +159,20 @@ Workflow run [47651078273](https://github.com/AriaEcosystems/aria-/actions/runs/
 ### Aria Connect identity-adapter CI completion
 
 Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/47651344104) completed successfully on exact PR #7 head `eb5fd16e11e1fd49936f31dc596291db2d875d48`. The `provider-tests` job passed, including the repository Node test suite with the new OIDC adapter contract tests. The live provider smoke step was skipped. This verifies the mocked contract and existing test suite only; it does not verify a real issuer, JWT signature/JWKS validation implementation, or production authentication.
+
+
+## Aria Connect identity and consent implementation — 2026-12-06, 05:14 Pacific
+
+- Reference identity decision: self-hosted Keycloak, consumed through standard OIDC/OAuth 2.0. Keycloak is a replaceable deployment choice, not an application dependency. No provider account, realm, server, database, or hosting was provisioned.
+- Updated draft [Aria Connect PR #7](https://github.com/AriaEcosystems/aria-/pull/7), branch `feat/aria-connect-authorization-core`.
+- Current PR head: `5cd5bae5cbd8efe4e8fdb726505e0a2c296274ed`.
+- Added/maintained:
+  - `packages/connect/src/oidc-jose-verifier.js`: JOSE-backed ID-token signature and claim verification using pinned `jose@6.3.0`, fixed HTTPS issuer, same-origin trusted JWKS endpoint, strict asymmetric algorithm allowlist, required issuer/subject/audience/expiry/issued-at claims, bounded token age, and required transaction-bound nonce.
+  - `packages/connect/src/oidc-transaction.js`: high-entropy state, nonce and PKCE verifier generation; S256 challenge; hashed state persistence; short expiry; client and exact redirect binding; atomic one-time consume contract. Mismatched client/redirect checks are passed into the store's atomic consume operation so an invalid callback cannot burn a valid transaction.
+  - `packages/connect/src/consent-service.js`: exact capability/resource grants, fresh action-bound confirmation, expiry, owner/tenant-bound revocation, and redacted audit event contracts. The production store must atomically persist grant/revocation plus audit/outbox records.
+  - `packages/connect/src/authorization.js`: deny-by-default grant evaluator.
+  - Provider-neutral identity adapter, ADR 0001, package tests, and integration guidance.
+- CI: [run 47653734230](https://github.com/AriaEcosystems/aria-/actions/runs/47653734230) passed dependency installation and the full Node test suite on exact head `5cd5bae5cbd8efe4e8fdb726505e0a2c296274ed`. Live provider smoke was skipped; no real Keycloak/JWKS requests were made.
+- PR #7 remains open and draft. No merge, production deployment, external identity account, credentials, paid service, or database was created or changed.
+- Remaining production gates: real Keycloak issuer/JWKS/key-rotation integration; HTTP Authorization Code callback and server-side code exchange; session lifecycle/logout/refresh-token rotation; trusted issuer-scoped principal and tenant mapping; production transactional consent/transaction storage with encryption and atomic replay prevention; durable append-only redacted audit/outbox processing; secret brokerage; MFA/recovery and operational hardening; independent security review.
+- The transaction and consent modules define security-critical storage contracts only. The in-memory implementations are test fixtures, not production persistence. No production readiness claim is made.
