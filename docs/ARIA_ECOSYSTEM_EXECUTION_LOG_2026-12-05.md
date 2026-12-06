@@ -251,3 +251,46 @@ Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/
 - Live external-provider smoke was skipped. No real Keycloak realm/client, client secret, KMS, production session store, HTTP callback route, production database, hosting, or deployment was configured or changed.
 - Security boundary: this implements the server-side OIDC protocol client, not a deployed login service. A production session store and HTTP cookie adapter remain required. The session handler must encrypt tokens at rest, rotate session IDs, issue only opaque HttpOnly/Secure/SameSite cookies, and implement revocation. Tenant remains null until a trusted issuer-scoped membership resolver exists. Refresh rotation, logout, recovery, rate limiting, and independent security review remain gates.
 - Next increment: implement the PostgreSQL-backed opaque session store and HTTP cookie adapter, then add real Keycloak integration tests when an approved test issuer and credentials are available.
+
+
+## Portfolio-wide refresh — 2026-12-06, 10:02 Pacific
+
+### Repository discovery
+
+Refreshed GitHub repository search for the connected founder account and AriaEcosystems organization. The organization currently exposes one repository, `AriaEcosystems/aria-`. The connected account search exposes seven founder-owned repositories: `Wizardwalt/Janus-OS`, `Wizardwalt/Janus-Omega-OS`, `Wizardwalt/OmniVault-Android`, `Wizardwalt/janus-community`, `Wizardwalt/multicolored-hat-society`, `Wizardwalt/key-vault-hunter`, and `Wizardwalt/Puzzle-`. This is a connected-account visibility result, not proof that there are no other projects in external services or local environments.
+
+Open draft PR inventory checked:
+- Janus-OS: #52, #53, #57, #74, #75, #78, #79, #80, #82.
+- Janus-Omega-OS: no open PR returned.
+- OmniVault-Android: #22, #23, #26, #27, #28, #31.
+- janus-community: #24, #25, #26, #27.
+- multicolored-hat-society: #24, #25, #26, #27.
+- key-vault-hunter: #3 and #4.
+- Puzzle-: no open PR returned.
+- AriaEcosystems/aria-: #1, #6 and #7.
+
+All listed PRs are draft in the search result. No PR was merged, closed, rebased, or deployed in this run. Exact-head CI for every project PR was not fully audited in this portfolio scan; use each PR's current head and corresponding workflow runs before relying on older validation text.
+
+### Aria Connect progress and current evidence
+
+- Repository: [AriaEcosystems/aria-](https://github.com/AriaEcosystems/aria-)
+- PR: [#7](https://github.com/AriaEcosystems/aria-/pull/7), open, draft, unmerged.
+- Exact head: `fce6bdace2ca7142cc79e25cc0f5cd316f7d3c88`.
+- Compared with previous observed head `eca0de0b42529f03f324e68aee8f6e60aedf8016`: 48 commits ahead, 0 behind.
+- Added since that previous head: HTTP auth/session routes, CSRF boundary, issuer-scoped tenant membership store/resolver, tenant capability authorization, cookie-to-tenant API guard, tenant membership/session-binding/approval-policy migrations, Nexus server injection and tenant-scoped mission access paths.
+- Push workflow [47668355358](https://github.com/AriaEcosystems/aria-/actions/runs/47668355358) passed on this exact head: 114 tests passed, 0 failed, 0 skipped. The log explicitly reports real PostgreSQL 16 integration tests for encrypted opaque sessions/rotation/logout and PKCE/consent/audit persistence. The pull-request-event workflow query returned no run for this head; do not describe the push result as a PR-event run.
+- Updated PR #7 description to reflect the new implementation and replace obsolete statements that the HTTP/session/tenant components were entirely absent.
+
+Security and release gates remain: no configured real Keycloak realm/client or live issuer/JWKS/key-rotation smoke; no production KMS/key lifecycle; no persistent Aria database, runtime database role or production migration; refresh-token rotation/reuse detection and back-channel logout remain outstanding; no independent security review or deployment. CI used an ephemeral PostgreSQL 16 service. No credentials, accounts, settings, deployments, persistent data or paid services were changed.
+
+### Canonical backlog scope
+
+The master blueprint now explicitly treats the seven founder-owned repositories plus the AriaEcosystems organization repository as the connected GitHub inventory, and keeps the broader product backlog independent of repository count. The continuing backlog includes Aria Core, Nexus, Connect, Integration Manager, Prompt Forge, MoneyFinder/Financial Navigator, Intelligence, Sentinel, Opportunity Engine/Finder, Business Builder, Marketplace, Archive, Discovery Lab, Life Manager, Navigator, Home, Health Companion, Learning Lab, Communications, Developer, Device Manager, Automation Studio, Media Studio, AI Foundry, specialized agents, provider adapters, backup/sync/recovery, Janus OS/Janus Omega OS, Pandora Titan, wearable survival-tool concept, Monolith, Janus Community and Multicolored Hat Society. Puzzle- remains separate.
+
+### Next execution sequence
+
+1. Recheck PR #7 exact-head PR-event CI and conduct a focused security review of cookie/CSRF behavior, tenant isolation, approval enforcement and Nexus route coverage.
+2. Refresh exact-head test evidence and dependency graph for Janus, OmniVault, Janus Community and Multicolored Hat Society draft PRs; identify safe merge candidates only after review and user authorization.
+3. Compare Janus-OS and Janus-Omega-OS source/history without consolidation.
+4. Inspect Aria Nexus AppDeploy deployment and MoneyFinder app identity; prior Nexus QA snapshot and Replit ID are historical leads, not current verification.
+5. Create per-module inventory entries for the planned services and mark each implementation state explicitly as verified, in progress, planned, blocked or unknown.
