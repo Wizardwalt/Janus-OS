@@ -294,3 +294,13 @@ The master blueprint now explicitly treats the seven founder-owned repositories 
 3. Compare Janus-OS and Janus-Omega-OS source/history without consolidation.
 4. Inspect Aria Nexus AppDeploy deployment and MoneyFinder app identity; prior Nexus QA snapshot and Replit ID are historical leads, not current verification.
 5. Create per-module inventory entries for the planned services and mark each implementation state explicitly as verified, in progress, planned, blocked or unknown.
+
+
+### Aria Nexus live deployment and AppDeploy account inventory — 2026-12-06, 10:02 Pacific
+
+- AppDeploy account app list returned one app: Aria Nexus, ID `aria-nexus-ei60dk`.
+- Deployment status: `ready`; live URL https://aria-nexus-ei60dk.v2.appdeploy.ai/; snapshot `1796137056147`.
+- Current QA snapshot returned empty frontend and network error arrays; backend errors were empty. A separate level=error debug-log query returned zero records.
+- This does not prove live identity, provider or cross-project connector connectivity. The GitHub Aria Connect integration code is not verified as present in the running AppDeploy snapshot.
+- AppDeploy returned no MoneyFinder app. The previously remembered Replit app ID remains unverified; do not associate it with MoneyFinder without source/app metadata.
+- No app source, deployment, secret, schedule, account or production setting was changed.
