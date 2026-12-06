@@ -140,3 +140,18 @@ No PR was merged, no production deployment or database was changed, no provider 
 ### Aria Connect PR #7 CI completion — 2026-12-06, 04:45 Pacific
 
 Workflow run [47651078273](https://github.com/AriaEcosystems/aria-/actions/runs/47651078273) completed successfully on exact head `01786493a4c08e3538c4f1529620fb416faede4e`. The `provider-tests` job passed, including the repository-wide mocked provider adapter, budget, orchestration and Node test suite. The live provider smoke step was skipped, so no external provider API calls or billable tests were made. This is CI evidence for the repository test suite, not independent security certification or production readiness.
+
+
+## Aria Connect identity-adapter increment — 2026-12-06
+
+- Updated existing draft PR [AriaEcosystems/aria-#7](https://github.com/AriaEcosystems/aria-/pull/7); no merge.
+- Latest branch: `feat/aria-connect-authorization-core`
+- Latest head: `eb5fd16e11e1fd49936f31dc596291db2d875d48`
+- New files:
+  - `packages/connect/src/oidc-identity.js`
+  - `packages/connect/test/oidc-identity.test.js`
+- Added a provider-neutral OIDC identity adapter contract. It delegates cryptographic JWT/JWKS verification to an injected vetted verifier, then independently binds issuer, audience, subject, expiry, not-before and optional nonce. Tenant identity is not inferred from user-editable profile claims.
+- PR #7 now contains four added files and 300 additions. CI run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/47651344104) was in progress at the last inspection; no pass is claimed yet.
+- Prior-context retrieval found no selected managed identity/OIDC provider and no connected identity project. Therefore this increment deliberately does not select Supabase/Auth0/Clerk/Keycloak or another provider, add dependencies, or provision an account.
+- Remaining hard gates: choose/reuse a verified OIDC issuer; wire a maintained verifier implementation with strict algorithm/JWKS policy; map tenant identity from trusted claims or server-side membership; persist consent and revocation; add append-only redacted audit; implement service endpoints and integration tests.
+- No secrets or credentials used; no production service, database, deployment, settings, or repository ownership changed.
