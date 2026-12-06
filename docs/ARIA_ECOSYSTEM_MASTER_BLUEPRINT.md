@@ -741,3 +741,10 @@ The branch now includes an HTTP login/callback/session/logout boundary, CSRF val
 5. Resolve MoneyFinder app identity/ownership from source metadata before associating the remembered Replit app ID with the product.
 6. Add repository/app-level status evidence for Aria Integration Manager, Aria Core, Financial Navigator and each planned module; mark unimplemented modules as roadmap, not existing products.
 7. Preserve Puzzle- and Key Vault Hunter puzzle research boundaries; do not mix puzzle secrets, wallet custody or search operations into Aria Connect.
+
+
+### 11.5 AppDeploy inventory and live Nexus snapshot — 2026-12-06
+
+AppDeploy account inventory returned exactly one app: **Aria Nexus** (`aria-nexus-ei60dk`). Its deployment is `ready` at https://aria-nexus-ei60dk.v2.appdeploy.ai/ with snapshot `1796137056147`. The latest status response reports empty frontend, network and backend QA error arrays. A separate error-level debug-log query returned zero records. This is a current AppDeploy/QA snapshot, not an end-to-end test of every connector, identity provider or Aria Connect integration. The AppDeploy account inventory did not return a separate MoneyFinder app. The remembered Replit app ID remains unverified and is not attributed to MoneyFinder.
+
+AppDeploy source and GitHub source are separate deployment surfaces: the Connect HTTP/session/tenant integration on PR #7 has not been deployed into Aria Nexus. The Nexus server source branch accepts injected Connect routes and a tenant API guard, but the running AppDeploy snapshot has not been shown to use those components. No deployment or source update was made during this refresh.
