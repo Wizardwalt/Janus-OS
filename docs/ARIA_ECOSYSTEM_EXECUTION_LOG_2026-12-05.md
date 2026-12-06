@@ -200,3 +200,15 @@ Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/
 - CI: GitHub Actions [run 47654107836](https://github.com/AriaEcosystems/aria-/actions/runs/47654107836) passed dependency installation and the full Node test suite on exact head `699835a6fdd6cb2949935db67e46c6ce80f1f92f`; live provider smoke was skipped.
 - Scope boundary: schema migration is not applied to any database. Tests use a query-contract fake; PostgreSQL concurrency/isolation and migration integration tests remain open. No database, KMS, Keycloak realm, credentials, hosting, deployment, or production settings were provisioned or changed.
 - Next: add real PostgreSQL integration tests against disposable CI database service, test concurrent one-time PKCE consumption and concurrent revocation, verify schema constraints/append-only permissions, then implement authorization-code callback and token exchange with a real configured Keycloak test issuer only after approved credentials and test environment are available.
+
+
+### Aria Connect real-PostgreSQL CI extension — 2026-12-06, 05:20 Pacific
+
+- Pinned the node-postgres driver `pg@8.23.1` for the repository runtime/integration tests. The PostgreSQL adapter still accepts an injected Pool and does not embed connection configuration.
+- Added `packages/connect/test/postgres-store.integration.test.js`. It applies the actual migration to a disposable database and exercises exact redirect registration, mismatched callback rejection, concurrent one-time PKCE consumption, encrypted verifier round-trip, tenant-bound revocation, append-only audit enforcement, and grant rollback when audit insertion fails.
+- Updated `.github/workflows/multi-ai-network.yml` to provision an ephemeral PostgreSQL 16 service for CI. No persistent database is configured or created.
+- Updated Connect deployment documentation and PR #7 to distinguish CI database testing from production deployment.
+- Current PR #7 head: `ef5d3237769c95abd1d1a306ee1ee116caa40f3d`.
+- Current-head workflow run [47654336991](https://github.com/AriaEcosystems/aria-/actions/runs/47654336991) has started; the PostgreSQL service is still initializing. No pass/fail result is claimed yet.
+- Earlier query-contract suite passed on head `699835a6fdd6cb2949935db67e46c6ce80f1f92f` in run [47654107836](https://github.com/AriaEcosystems/aria-/actions/runs/47654107836).
+- No production database migration, KMS, identity provider, account, secret, deployment, or paid service was created or changed.
