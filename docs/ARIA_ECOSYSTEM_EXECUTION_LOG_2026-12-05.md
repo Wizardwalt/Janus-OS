@@ -222,3 +222,11 @@ Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/
 - The integration run exercised concurrent one-time PKCE consumption, encrypted verifier round-trip, cross-tenant revocation rejection, owner revocation, append-only audit trigger, and transaction rollback when audit insertion fails.
 - A subsequent documentation-only commit moved the PR head to `ef5d3237769c95abd1d1a306ee1ee116caa40f3d`; its separate workflow run [47654336991](https://github.com/AriaEcosystems/aria-/actions/runs/47654336991) was still initializing its ephemeral PostgreSQL service at the last check. The successful implementation-head test result remains valid; no result is claimed for the later documentation-only run.
 - No persistent Aria database was created or migrated. CI's database was ephemeral and disposable.
+
+
+### Current-head PostgreSQL CI confirmation — 2026-12-06
+
+- Latest Aria Connect PR #7 head `ef5d3237769c95abd1d1a306ee1ee116caa40f3d` passed GitHub Actions [run 47654336991](https://github.com/AriaEcosystems/aria-/actions/runs/47654336991).
+- The job successfully initialized PostgreSQL 16, installed dependencies, ran the repository test suite, and stopped the disposable database service. External live-provider smoke was skipped.
+- The real PostgreSQL integration assertions themselves were executed and passed on implementation head `07b2c2c69795a6c1d6a46e7c0c753c2697b21a60` in run [47654282503](https://github.com/AriaEcosystems/aria-/actions/runs/47654282503); that log showed 60 passed, 0 failed, 0 skipped, including the PostgreSQL integration test.
+- Current PR remains draft and unmerged. No persistent database or production environment was changed.
