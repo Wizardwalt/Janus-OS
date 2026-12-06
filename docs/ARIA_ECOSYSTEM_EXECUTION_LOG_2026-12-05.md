@@ -230,3 +230,24 @@ Workflow run [47651344104](https://github.com/AriaEcosystems/aria-/actions/runs/
 - The job successfully initialized PostgreSQL 16, installed dependencies, ran the repository test suite, and stopped the disposable database service. External live-provider smoke was skipped.
 - The real PostgreSQL integration assertions themselves were executed and passed on implementation head `07b2c2c69795a6c1d6a46e7c0c753c2697b21a60` in run [47654282503](https://github.com/AriaEcosystems/aria-/actions/runs/47654282503); that log showed 60 passed, 0 failed, 0 skipped, including the PostgreSQL integration test.
 - Current PR remains draft and unmerged. No persistent database or production environment was changed.
+
+
+## Aria Connect server-side OIDC callback and authorization-code exchange — 2026-12-06
+
+- Updated [Aria Connect PR #7](https://github.com/AriaEcosystems/aria-/pull/7); PR remains open, draft, and unmerged.
+- Exact tested implementation head: `70634a134069c350ac841c9c8cc8a87054dd6015`.
+- Added `packages/connect/src/oidc-authorization-code-client.js`:
+  - builds the configured authorization URL with response_type=code, state, nonce, and PKCE S256;
+  - restricts configured authorization/token endpoints to HTTPS on the fixed issuer origin;
+  - validates callback origin/path and rejects duplicate critical query parameters;
+  - consumes the exact state/client/redirect transaction once before handling the callback;
+  - exchanges the authorization code server-to-server using the original PKCE verifier and confidential-client `client_secret_basic`;
+  - rejects redirects, bounds the HTTP timeout and token response size, validates JSON/token response contract;
+  - verifies the ID token through the existing cryptographic identity adapter, including the transaction nonce;
+  - passes the verified issuer-scoped principal and token set only to an injected server-side session handler. No raw tokens are returned in the callback result.
+- Added `packages/connect/test/oidc-authorization-code-client.test.js` for authorization URL construction, callback validation, duplicate/missing/replayed state, PKCE code exchange, nonce verification, OAuth error handling, malformed token responses, and fail-closed session creation.
+- Updated `packages/connect/README.md` with server-side wiring and explicit session-handler requirements.
+- CI passed on exact head in both [run 47654772531](https://github.com/AriaEcosystems/aria-/actions/runs/47654772531) and [run 47654768215](https://github.com/AriaEcosystems/aria-/actions/runs/47654768215). Each run reported 69 passed, 0 failed, 0 skipped. Logs confirm both the new callback tests and live PostgreSQL 16 integration test executed.
+- Live external-provider smoke was skipped. No real Keycloak realm/client, client secret, KMS, production session store, HTTP callback route, production database, hosting, or deployment was configured or changed.
+- Security boundary: this implements the server-side OIDC protocol client, not a deployed login service. A production session store and HTTP cookie adapter remain required. The session handler must encrypt tokens at rest, rotate session IDs, issue only opaque HttpOnly/Secure/SameSite cookies, and implement revocation. Tenant remains null until a trusted issuer-scoped membership resolver exists. Refresh rotation, logout, recovery, rate limiting, and independent security review remain gates.
+- Next increment: implement the PostgreSQL-backed opaque session store and HTTP cookie adapter, then add real Keycloak integration tests when an approved test issuer and credentials are available.
