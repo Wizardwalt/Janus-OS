@@ -104,3 +104,34 @@ The linked GitHub account currently exposes seven Wizardwalt repositories and on
 - Inspect Janus Omega OS versus Janus OS history and code before any repository ownership or consolidation change.
 - Re-establish MoneyFinder's actual source identity; the Replit app ID/title mismatch remains unresolved.
 - No repo was transferred, no PR merged, no deployment or production data/settings changed, and no external account or secret was connected.
+
+
+## Ecosystem execution update — 2026-12-06, 04:44 Pacific
+
+### Aria Connect implementation increment
+
+- Repository: [AriaEcosystems/aria-](https://github.com/AriaEcosystems/aria-)
+- Draft PR: [#7 — fail-closed authorization core](https://github.com/AriaEcosystems/aria-/pull/7)
+- Branch: `feat/aria-connect-authorization-core`
+- Head commit: `01786493a4c08e3538c4f1529620fb416faede4e`
+- Files added:
+  - `packages/connect/src/authorization.js`
+  - `packages/connect/test/authorization.test.js`
+- Change: dependency-free policy evaluator denies by default and requires verified identity context, exact subject/tenant/application/capability/resource matches, valid expiry, non-revoked grants, and a fresh action-bound approval where required.
+- Scope: pure policy logic only. This is not OIDC token validation, a consent database, audit persistence, an HTTP service, secret storage, or a production authorization boundary. The `identity.verified` flag must be set only by trusted authentication middleware after full token validation.
+- CI: workflow run [47651078273](https://github.com/AriaEcosystems/aria-/actions/runs/47651078273) was queued at the time of this update. No test pass is claimed until the run completes.
+
+### Architecture inspection finding
+
+The current AriaEcosystems/aria- `main` tree already contains a Node.js 20+ provider-neutral Multi-AI package for OpenAI, Anthropic, Gemini, DeepSeek, xAI and Ollama, plus a local-first Aria Nexus app and tests. It does not yet contain an Aria Connect service, OIDC validation, consent persistence, tenant-isolated storage, audit persistence, or a secret broker. This corrects the earlier shorthand that the repository was only a documentation/foundation project: provider adapters and Nexus exist, while the shared Connect service remains unimplemented.
+
+### Next implementation gates
+
+1. Wait for PR #7 CI and inspect exact job results.
+2. Add the service boundary only after selecting the existing OIDC issuer and validating the trust model; no new password store.
+3. Implement consent persistence and revocation with tenant/subject isolation and negative authorization tests.
+4. Add append-only redacted audit events before enabling consequential actions.
+5. Implement one read-only connector only after server-side secret storage and revocation are verified.
+6. Update Nexus to display only API-derived verified connector states after the service is operational.
+
+No PR was merged, no production deployment or database was changed, no provider credentials were used, and no account or repository ownership changed.
