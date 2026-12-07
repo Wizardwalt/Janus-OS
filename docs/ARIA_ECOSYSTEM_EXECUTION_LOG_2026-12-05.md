@@ -304,3 +304,34 @@ The master blueprint now explicitly treats the seven founder-owned repositories 
 - This does not prove live identity, provider or cross-project connector connectivity. The GitHub Aria Connect integration code is not verified as present in the running AppDeploy snapshot.
 - AppDeploy returned no MoneyFinder app. The previously remembered Replit app ID remains unverified; do not associate it with MoneyFinder without source/app metadata.
 - No app source, deployment, secret, schedule, account or production setting was changed.
+
+
+## Portfolio-wide verification — 2026-12-07, 10:15 Pacific
+
+### Connected repositories and apps
+
+Refreshed GitHub connected-account inventory: seven founder-owned repositories (Janus-OS, Janus-Omega-OS, OmniVault-Android, janus-community, multicolored-hat-society, key-vault-hunter, Puzzle-) plus AriaEcosystems/aria-. AppDeploy returned one app, Aria Nexus (aria-nexus-ei60dk), ready at https://aria-nexus-ei60dk.v2.appdeploy.ai/ (snapshot 1796137056147); latest QA error arrays are empty. Supabase returned active/healthy aria-nexus project speiappoimunhifcvywn, US West, PostgreSQL 17.12.0.002.
+
+Open PR inventory: Janus-OS #52/#53/#57/#74/#75/#78/#79/#80/#82; Janus-Omega-OS none; OmniVault-Android #22/#23/#26/#27/#28/#31; janus-community #24–#27; multicolored-hat-society #24–#27; key-vault-hunter #3/#4; Puzzle- none; AriaEcosystems/aria- #1/#6. All listed open PRs were draft. Aria PR #7 has since merged (details below), correcting the earlier inventory.
+
+### Aria Connect — PR #7 merged
+
+PR AriaEcosystems/aria-#7 (https://github.com/AriaEcosystems/aria-/pull/7) was found closed/merged at 2026-12-07 16:04:42 UTC. Merge commit: dc4900a08c767e6d185ff39c25c2716e077c1d95. Source branch head: 8667abd5c6f2fc2a37884e5d506ca154ecad2fb6. Exact-head runs 47861613043 (https://github.com/AriaEcosystems/aria-/actions/runs/47861613043) (push) and 47861623748 (https://github.com/AriaEcosystems/aria-/actions/runs/47861623748) (pull_request) both completed successfully. PR description records 128 passed, 0 failed, 0 skipped. This merge was already present when this scheduled refresh inspected GitHub; this run did not merge it.
+
+A security-review comment had identified callback failure clearing existing login/CSRF cookies. Inspection of merged packages/connect/src/http-routes.js confirms the correction: callback must first validate browser-bound state; failure clears only that transaction's state cookie; existing login cookies are preserved; a newly created session is revoked only if cookie finalization fails. packages/connect/test/http-routes.test.js contains regression tests for unsolicited callback preservation and newly-created-session cleanup.
+
+Supabase migration history currently shows 001–008 applied; migration 009 from the merged source is not yet applied. Supabase get_issues checks for security, performance and health returned no warning/critical issues. Info-level performance results include 13 unused indexes; no index was removed. Actual production runtime/admin DB login, KMS/key rotation, backup/restore and real OIDC issuer/JWKS tests remain unverified. The merge is not production activation.
+
+### Janus-OS blueprint
+
+PR Wizardwalt/Janus-OS#78 (https://github.com/Wizardwalt/Janus-OS/pull/78) remains open/draft/unmerged at head 637f41bae703295a290ebb8209bb1316cfd16ca8. Exact-head JanusOS CI 47804243321 (https://github.com/Wizardwalt/Janus-OS/actions/runs/47804243321) and Aria chat retry/idempotency 47804243345 (https://github.com/Wizardwalt/Janus-OS/actions/runs/47804243345) both passed. This run updates the canonical portfolio status; no merge or deployment occurred.
+
+### Security backlog: tracked public Janus database
+
+Issue Janus-OS#81 (https://github.com/Wizardwalt/Janus-OS/issues/81) remains open. Its reported root janus.db is 8,192 bytes, blob SHA 6ddf69c961944d8030ad45f4ac1052a17e754f8c. A Base64 read confirmed SQLite format and a schema declaration for an audit table (id, time, action), but this run did not complete a safe offline SQLite inspection of all tables/rows. It is not valid to call this synthetic or sensitive yet. No data values were printed, no file/history was changed, and no production database was accessed. Container download was unavailable because the raw binary URL could not be opened by the web retrieval layer; a local/offline SQLite inspection environment is still required.
+
+### Remaining inventory and next actions
+
+The broader roadmap remains active beyond repository count: Aria Core, Nexus, Connect, provider-independent AI gateway/adapters (OpenAI, Claude, Gemini, DeepSeek, Grok, Ollama/future), multi-AI collaboration, Integration Manager, Prompt Forge, MoneyFinder/Financial Navigator, Intelligence, Sentinel, Opportunity Engine/Finder, Business Builder, Marketplace, Archive, Discovery Lab, Life Manager, Navigator, Home, Health Companion, Learning Lab, Communications, Developer, Device Manager, Automation Studio, Media Studio, AI Foundry, specialized agents, shared approvals/audit/tasks/notifications/monitoring, encrypted storage/backup/sync/version/recovery/offline, Janus OS/Omega, Pandora Titan, Pip-Boy wearable survival-tool concept, Monolith, Janus Community and Multicolored Hat Society including Titan-only area. Puzzle- remains separate. Donor/property outreach for Janus Community remains paused per founder direction.
+
+Next priority: complete the offline janus.db classification before public-release decisions; then reconcile migration 009 and verify actual runtime/admin database roles and RLS with service credentials. Follow with exact-head CI/security review of remaining draft PRs and a Janus-OS/Janus-Omega-OS lineage comparison. No deployments, production changes, credential creation, paid services, repository transfers, merges, deletions or history rewrites were performed in this refresh.
