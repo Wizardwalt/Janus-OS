@@ -829,3 +829,12 @@ AppDeploy reports Aria Nexus ready at https://aria-nexus-ei60dk.v2.appdeploy.ai/
 6. Keep Janus Community external donor/property outreach paused until the founder resumes it.
 
 No deployment, credential provisioning, paid infrastructure, repository transfer, deletion, history rewrite, production schema migration or production setting change was performed in this refresh.
+
+
+### 13.5 Same-run correction — Aria registry PRs and separate puzzle repository
+
+A follow-up API refresh found two additional open AriaEcosystems/aria- PRs omitted from the initial list above: #9 and #10. The current open Aria PR inventory is #1, #6, #9 and #10; all four are draft. PR #9 head bab8b9f032d51777dfbf6e2c5bb994b788a852b7 has a successful pull-request workflow run 47823053047. PR #10 head 7f0edb123b0ade1813cfd6b6de8af0ddb65d1465 has failed run 47799579674. The failure is specific and actionable: its test job cannot import packages/connect/src/postgres-session-store.js because that file is absent from the PR checkout. The merged Connect implementation is present on main, so PR #10 appears behind the current base or otherwise has an incomplete branch snapshot. Do not merge it; reconcile branch contents with main without force-pushing, then rerun tests. The registry/roadmap work in #10 remains important but is not validated.
+
+Puzzle- has no open PRs or open issues returned. Its latest visible MOON@4 CPU search workflow runs 46037990557 and 46037476898 both failed on head 9a07dfb67906c925234364b13123863bca370480. Keep this investigation separate from Aria Connect and product authorization. No puzzle work was changed.
+
+The two documentation commits made in this refresh are on the existing blueprint branch. The branch's new head is 774c4ffdc6ccde62ec85c6f4bee99ef3a1446d61. No push or pull-request workflow was returned for this docs-only head; the preceding head 637f41bae703295a290ebb8209bb1316cfd16ca8 had passing JanusOS CI 47804243321 and chat retry/idempotency 47804243345. The docs-only commits themselves have not been represented as test-verified.
