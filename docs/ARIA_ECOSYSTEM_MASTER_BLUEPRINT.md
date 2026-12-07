@@ -785,3 +785,47 @@ AppDeploy source and GitHub source are separate deployment surfaces: the Connect
 
 This is an approved product and identity architecture decision, not evidence that thirteen autonomous agents have already been implemented. Track implementation separately. Before any sister is marked implemented, specify her domain contract, allowed tools, data scopes, escalation rules, memory access, failure behavior and tests. Verify that cross-sister delegation preserves authorization and that the unified Aria system can explain which identity performed each action.
 
+
+
+## 13. Portfolio verification update — 2026-12-07, 10:15 Pacific
+
+This section supersedes earlier status statements where newer evidence differs. The inventory is a connected-account view, not an assertion that external/local products do not exist.
+
+### 13.1 Connected source inventory
+
+GitHub currently exposes eight repositories to the connected account: seven founder-owned repositories (Wizardwalt/Janus-OS, Wizardwalt/Janus-Omega-OS, Wizardwalt/OmniVault-Android, Wizardwalt/janus-community, Wizardwalt/multicolored-hat-society, Wizardwalt/key-vault-hunter, Wizardwalt/Puzzle-) and AriaEcosystems/aria-. Puzzle- remains a separate research track. AppDeploy returns one app, Aria Nexus (aria-nexus-ei60dk). Supabase returns one active/healthy project, aria-nexus (speiappoimunhifcvywn), US West, PostgreSQL 17.12.0.002. No Render service was established in the prior connected-source check. This does not inventory unconnected providers, local workstations, or unshared repositories.
+
+Current open PRs from the repository API:
+- Janus-OS: #52, #53, #57, #74, #75, #78, #79, #80, #82 (all draft).
+- Janus-Omega-OS: none returned.
+- OmniVault-Android: #22, #23, #26, #27, #28, #31 (all draft).
+- janus-community: #24, #25, #26, #27 (all draft).
+- multicolored-hat-society: #24, #25, #26, #27 (all draft).
+- key-vault-hunter: #3 and #4 (both draft).
+- Puzzle-: none returned.
+- AriaEcosystems/aria-: #1 and #6 remain open; #7 is now merged.
+
+### 13.2 Aria Connect merge and post-merge gates
+
+Aria Connect PR #7 (https://github.com/AriaEcosystems/aria-/pull/7) is merged, not draft: merged 2026-12-07 16:04:42 UTC; merge commit dc4900a08c767e6d185ff39c25c2716e077c1d95; branch head 8667abd5c6f2fc2a37884e5d506ca154ecad2fb6. Exact-head GitHub Actions runs 47861613043 (push) and 47861623748 (pull request) both completed successfully. The PR records 128 tests passed, 0 failed, 0 skipped, including PostgreSQL 16 integration and server-only RLS assertions. The review comment's callback-cookie clearing concern is addressed in the merged source: unsolicited callbacks do not clear existing session/CSRF cookies; only the state-specific pending cookie is cleared after browser binding; a newly created session is revoked if cookie finalization fails. Regression tests are present.
+
+Supabase migration history currently lists migrations 001–008 as applied. Migration 009 (issuer-scoped authorization) is in merged GitHub source but is not listed as applied. Do not assume its schema is live. Supabase security, performance and health checks returned no warning/critical findings. The info-level performance report lists 13 unused indexes; leave them in place until query workload and index necessity are assessed. The database is active/healthy, but real runtime/admin credential authentication, KMS key lifecycle, backup/restore, and production identity-provider smoke remain unverified.
+
+Production activation is still gated on real OIDC issuer/JWKS/key-rotation tests, production KMS and AAD/key rotation evidence, least-privilege runtime/admin DB credentials verified against the actual service, migration 009 review/application under approved change control, refresh-token reuse detection, back-channel logout, durable worker leasing/recovery, rate limiting, monitoring/incident response, restore drill, independent security review and deployment acceptance. The merge does not mean production activation is complete.
+
+### 13.3 Janus blueprint CI and Nexus status
+
+Janus-OS PR #78 (https://github.com/Wizardwalt/Janus-OS/pull/78) remains open, draft and unmerged. Current head at this refresh: 637f41bae703295a290ebb8209bb1316cfd16ca8. Both exact-head workflows passed: JanusOS CI 47804243321 (https://github.com/Wizardwalt/Janus-OS/actions/runs/47804243321) and Aria chat retry/idempotency 47804243345 (https://github.com/Wizardwalt/Janus-OS/actions/runs/47804243345). This verifies the head's automated checks only; it does not merge or release the blueprint.
+
+AppDeploy reports Aria Nexus ready at https://aria-nexus-ei60dk.v2.appdeploy.ai/ (snapshot 1796137056147), with empty frontend/network/backend error arrays in the latest status snapshot. AppDeploy account inventory still contains only this one app; MoneyFinder is not independently verified as an AppDeploy app. The Connect code merged to GitHub is not thereby proven deployed to this Nexus snapshot.
+
+### 13.4 Cross-project priority and unresolved findings
+
+1. Resolve Janus-OS issue #81 (https://github.com/Wizardwalt/Janus-OS/issues/81) by performing a safe offline inspection of the tracked public janus.db artifact. Its recorded blob SHA is 6ddf69c961944d8030ad45f4ac1052a17e754f8c, size 8,192 bytes. A Base64 fetch confirms a SQLite database and exposes a schema declaration for an audit table, but this run did not complete an offline SQLite row/schema audit. No conclusion that the DB is synthetic or free of sensitive data is justified yet. Do not delete, rewrite history, or rotate credentials absent evidence and explicit authorization.
+2. Reconcile the merged Aria Connect schema with Supabase: migration 009 is not applied; runtime/admin DB login and RLS must be verified using actual service identities.
+3. Refresh exact-head CI and review the remaining Janus, OmniVault, Community, Society and Key Vault Hunter PRs before recommending any merge. Do not equate historical workflow success with current-head success.
+4. Continue repository lineage comparison for Janus-OS and Janus-Omega-OS without consolidation or ownership transfer.
+5. Verify source/app ownership for Aria Core, Integration Manager, Prompt Forge and MoneyFinder before assigning existing-product status; retain the full approved module/hardware/community backlog as roadmap where no accessible implementation evidence exists.
+6. Keep Janus Community external donor/property outreach paused until the founder resumes it.
+
+No deployment, credential provisioning, paid infrastructure, repository transfer, deletion, history rewrite, production schema migration or production setting change was performed in this refresh.
