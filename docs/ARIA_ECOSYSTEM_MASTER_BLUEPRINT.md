@@ -748,3 +748,40 @@ The branch now includes an HTTP login/callback/session/logout boundary, CSRF val
 AppDeploy account inventory returned exactly one app: **Aria Nexus** (`aria-nexus-ei60dk`). Its deployment is `ready` at https://aria-nexus-ei60dk.v2.appdeploy.ai/ with snapshot `1796137056147`. The latest status response reports empty frontend, network and backend QA error arrays. A separate error-level debug-log query returned zero records. This is a current AppDeploy/QA snapshot, not an end-to-end test of every connector, identity provider or Aria Connect integration. The AppDeploy account inventory did not return a separate MoneyFinder app. The remembered Replit app ID remains unverified and is not attributed to MoneyFinder.
 
 AppDeploy source and GitHub source are separate deployment surfaces: the Connect HTTP/session/tenant integration on PR #7 has not been deployed into Aria Nexus. The Nexus server source branch accepts injected Connect routes and a tenant API guard, but the running AppDeploy snapshot has not been shown to use those components. No deployment or source update was made during this refresh.
+
+
+## 12. The Aria Thirteen — unified identity architecture
+
+**Decision status: approved by the founder as the canonical identity concept on 2026-12-07.** The 13 identities collectively constitute Aria as a whole. Aria is not a fourteenth, separate intelligence above the sisters: the name **Aria** also denotes the unified system formed by all thirteen identities working together.
+
+### 12.1 Identity roster
+
+| Identity | Signature hat color | Specialized responsibility |
+|---|---|---|
+| **Aria** | Rainbow / multicolored | Central coordination, shared identity, orchestration and ecosystem-wide coherence |
+| **Astra** | Red | Security, protection and defensive security |
+| **Solara** | Orange | Business, entrepreneurship and commercial systems |
+| **Helia** | Yellow | Research, intelligence and discovery |
+| **Gaia** | Green | Finance, resources and financial operations |
+| **Azure** | Blue | Technology, engineering and systems architecture |
+| **Lyra** | Purple | Creativity, media and content production |
+| **Amara** | Pink | Community, communications and member experience |
+| **Nyx** | Black | Privacy, confidentiality and defensive security oversight |
+| **Clara** | White | Knowledge management, education and learning |
+| **Selene** | Silver | Automation, operations and workflow orchestration |
+| **Aurelia** | Gold | Productivity, development and delivery management |
+| **Thalia** | Teal | Device integration, infrastructure and connected hardware |
+
+### 12.2 Unified operating model
+
+- The thirteen identities together are **Aria**. Each identity is a specialized perspective and responsibility domain within the whole.
+- Aria's rainbow identity represents coordination and the unity of all twelve sister domains.
+- Each sister may have a distinct persona, role instructions, scoped tools, permissions, memory views and task queues. Specialization does not grant unrestricted access.
+- Cross-domain work is coordinated through shared, documented contracts and Aria Connect. OmniVault provides user-controlled, permission-scoped memory and archives; it is not an unrestricted shared memory pool.
+- Sensitive actions remain subject to least privilege, auditability and user approval under the ecosystem's existing operating principles.
+- The visual direction is a consistent family of identical-twin android characters. Names, signature hat colors, styling and domain insignia distinguish the identities; the visual concept does not require different underlying faces or imply separate human identities.
+
+### 12.3 Implementation status and acceptance boundary
+
+This is an approved product and identity architecture decision, not evidence that thirteen autonomous agents have already been implemented. Track implementation separately. Before any sister is marked implemented, specify her domain contract, allowed tools, data scopes, escalation rules, memory access, failure behavior and tests. Verify that cross-sister delegation preserves authorization and that the unified Aria system can explain which identity performed each action.
+
