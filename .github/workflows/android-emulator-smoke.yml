@@ -207,7 +207,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN }}
           repository: Wizardwalt/janus-community
-          ref: dc7e1db5ba12ab4018c3eab9140aa040b11e98c1
+          ref: 85c4ebf9c863d4f351f0a482990eca9912494558
           path: verify/community-pr26
 
       - name: "Check out Janus Community PR #27"
@@ -231,7 +231,7 @@ jobs:
         with:
           token: ${{ secrets.CROSS_PROJECT_READ_TOKEN }}
           repository: Wizardwalt/multicolored-hat-society
-          ref: f717344da48164124acae12a2163f3474fc109d6
+          ref: 103d367cb383fb560477ef65db5c61b6142ffef8
           path: verify/society-pr26
 
       - name: Set up Rust stable
