@@ -1,0 +1,79 @@
+name: Runtime database artifact guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/no-runtime-db-artifacts.yml"
+      - "**/*.db"
+      - "**/*.db-*"
+      - "**/*.db.*"
+      - "**/*.sqlite"
+      - "**/*.sqlite-*"
+      - "**/*.sqlite.*"
+      - "**/*.sqlite3"
+      - "**/*.sqlite3-*"
+      - "**/*.sqlite3.*"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/no-runtime-db-artifacts.yml"
+      - "**/*.db"
+      - "**/*.db-*"
+      - "**/*.db.*"
+      - "**/*.sqlite"
+      - "**/*.sqlite-*"
+      - "**/*.sqlite.*"
+      - "**/*.sqlite3"
+      - "**/*.sqlite3-*"
+      - "**/*.sqlite3.*"
+
+permissions:
+  contents: read
+
+jobs:
+  reject-runtime-database-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Reject changed database artifacts
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${BASE_SHA}" || "${BASE_SHA}" =~ ^0+$ ]]; then
+            echo "Cannot determine a valid diff base; refusing to skip the database-artifact check." >&2
+            exit 1
+          fi
+
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+
+          mapfile -d '' -t changed_paths < <(
+            git diff --name-only --no-renames -z "${BASE_SHA}" "${HEAD_SHA}"
+          )
+
+          matches=()
+          for path in "${changed_paths[@]}"; do
+            case "${path,,}" in
+              *.db|*.db-*|*.db.*|*.sqlite|*.sqlite-*|*.sqlite.*|*.sqlite3|*.sqlite3-*|*.sqlite3.*)
+                matches+=("${path}")
+                ;;
+            esac
+          done
+
+          if (( ${#matches[@]} > 0 )); then
+            printf 'Database artifacts may not be added, modified, renamed or deleted in routine changes:\n'
+            printf ' - %s\n' "${matches[@]}"
+            exit 1
+          fi
+
+          echo "No SQLite/database artifact paths changed."
