@@ -79,6 +79,7 @@ fn worker_fails_closed_when_expected_supervisor_pid_is_missing() {
             .contains("expected supervisor PID was not supplied"),
         "unexpected failure reason: {response}"
     );
+}
 
 #[test]
 fn worker_rejects_invalid_or_mismatched_supervisor_pids() {
