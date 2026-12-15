@@ -105,4 +105,3 @@ fn worker_rejects_invalid_or_mismatched_supervisor_pids() {
         );
     }
 }
-}
