@@ -28,6 +28,10 @@ pub struct Database {
 impl Database {
     /// Open or create database
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref();
+        if let Some(parent) = path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent)?;
+        }
         let conn = Connection::open(path)?;
         let db = Self {
             conn: Mutex::new(conn),
@@ -1427,5 +1431,21 @@ mod owner_device_persistence_tests {
 
         drop(db);
         std::fs::remove_file(path).unwrap();
+    }
+}
+
+ 
+#[cfg(test)]
+mod database_path_tests {
+    use super::*;
+
+    #[test]
+    fn database_open_creates_parent_directories_for_user_data_path() {
+        let root = std::env::temp_dir().join(format!("janus-db-parent-test-{}", uuid::Uuid::new_v4()));
+        let path = root.join("nested").join("runtime").join("janus.db");
+        let db = Database::open(&path).unwrap();
+        drop(db);
+        assert!(path.is_file());
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

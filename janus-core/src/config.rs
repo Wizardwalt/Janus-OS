@@ -1,7 +1,7 @@
 //! Configuration management for Janus ecosystem.
 
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::{env, path::PathBuf};
 
 pub use crate::error::JanusError as ConfigError;
 
@@ -40,7 +40,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             system_mode: "normal".to_string(),
-            db_path: PathBuf::from("./janus.db"),
+            db_path: default_database_path(),
             plugin_dir: PathBuf::from("./plugins"),
             core_modules_dir: PathBuf::from("./core"),
             web_bind: "127.0.0.1".to_string(),
@@ -53,6 +53,47 @@ impl Default for Config {
             allowed_origins: default_allowed_origins(),
         }
     }
+}
+
+
+/// Resolve the default SQLite location outside the source checkout.
+/// Explicit paths remain available through JANUS_DB_PATH, JANUS_DATA_DIR,
+/// the JSON config file, or the --db-path CLI option.
+fn default_database_path() -> PathBuf {
+    if let Some(path) = env::var_os("JANUS_DB_PATH") {
+        return PathBuf::from(path);
+    }
+    if let Some(directory) = env::var_os("JANUS_DATA_DIR") {
+        return PathBuf::from(directory).join("janus.db");
+    }
+
+    #[cfg(target_os = "windows")]
+    if let Some(directory) = env::var_os("LOCALAPPDATA") {
+        return PathBuf::from(directory).join("Janus").join("janus.db");
+    }
+
+    #[cfg(target_os = "macos")]
+    if let Some(home) = env::var_os("HOME") {
+        return PathBuf::from(home).join("Library").join("Application Support").join("Janus").join("janus.db");
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    if let Some(directory) = env::var_os("XDG_DATA_HOME") {
+        return PathBuf::from(directory).join("janus").join("janus.db");
+    }
+
+    if let Some(home) = env::var_os("HOME") {
+        #[cfg(target_os = "windows")]
+        {
+            return PathBuf::from(home).join("AppData").join("Local").join("Janus").join("janus.db");
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            return PathBuf::from(home).join(".local").join("share").join("janus").join("janus.db");
+        }
+    }
+
+    env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join(".janus-data").join("janus.db")
 }
 
 fn default_allowed_origins() -> Vec<String> {
