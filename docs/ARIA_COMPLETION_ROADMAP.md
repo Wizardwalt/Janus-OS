@@ -6,7 +6,7 @@ Complete ARIA as JanusOS's persistent, learning-capable, multi-device AI compani
 
 This document records the current repository evidence and implementation order. It does not claim that planned capabilities already exist. The security baseline is defined in [ARIA_SECURITY_ARCHITECTURE.md](ARIA_SECURITY_ARCHITECTURE.md).
 
-## Current verified state on `main` — 2026-11-20
+## Historical verified-state snapshot — 2026-11-20
 
 - `web/app.js` uses the authenticated `window.janusRuntime.ariaChat` API for live chat when a user is signed in. It loads owner-scoped conversation history, exposes a user-controlled private-context toggle, and labels provider/storage readiness. The 3D avatar remains a presentation layer, not evidence of independent cognition.
 - `janus-runtime/src/aria_provider.rs` contains a server-side asynchronous provider contract, an OpenAI-compatible HTTP adapter, and a native Anthropic Messages API adapter. `JANUS_ARIA_PROVIDER_KIND` selects the protocol; each adapter reads its credential from an owner-only key file, disables redirects, restricts cleartext HTTP to loopback, and bounds request count, response bytes, output length, and request time. Local model servers can use the OpenAI-compatible adapter when they implement that protocol; other protocols still need their own adapter.
@@ -14,8 +14,17 @@ This document records the current repository evidence and implementation order. 
 - `ConversationStore` is owner-scoped and encrypts event payloads at rest with XChaCha20-Poly1305 using the host-supplied Aria data key. Tests cover owner isolation, reopen persistence, plaintext absence, and wrong-key failure. The data-key file and recovery lifecycle still need operational hardening.
 - `janus-runtime/src/api.rs` exposes authenticated provider readiness, conversation list/read/append/delete, and live chat routes. Conversation events support owner-scoped cursor pagination via `after_event_id`. The browser client does not receive the provider API key.
 - The legacy WebSocket path in `janus-web/src/main.rs` still uses scripted `aria_respond()` output and periodic scripted thoughts. It is a demo path, not the live provider-backed chat path. Signed-out UI explicitly labels its remaining chat as scripted demo mode.
-- The current provider contract is transport-neutral at the runtime boundary, but only the OpenAI-compatible adapter is implemented. Streaming, arbitrary vendor/local adapters, API-level failure-injection tests, conversation export/retention, and full key rotation/recovery remain incomplete.
+- The current provider contract is transport-neutral. The OpenAI-compatible and native Anthropic Messages adapters are implemented and covered by local-fixture tests. Additional native vendor/local adapters (Gemini, DeepSeek, xAI, and non-compatible Ollama), streaming, API-level failure-injection tests, conversation export/retention, and full key rotation/recovery remain incomplete.
 - No original JANUS or ARIA acronym expansion is established by the inspected source; do not invent one.
+
+## Status reconciliation — 2026-12-01
+
+Verified against Janus-OS main source at `15779a51a79cb19876106eb3db3c9b7e97a42e0f`:
+- The runtime has both an OpenAI-compatible chat-completions adapter and a native Anthropic Messages adapter, selected server-side by `JANUS_ARIA_PROVIDER_KIND`.
+- The provider module includes local-fixture tests for request serialization, response parsing, HTTP errors, oversized/empty responses, Anthropic headers, redirect rejection and unsupported transcript roles.
+- Provider credentials remain on the runtime host in owner-only files; the browser does not receive provider API keys.
+- This verifies implementation and fixture tests, not a live authenticated request against a user's production provider account.
+- Gemini, DeepSeek, xAI/Grok and non-OpenAI-compatible Ollama adapters, streaming, complete API failure-injection coverage, operational key rotation/recovery, and production provider health verification remain incomplete.
 
 ## Implementation principles
 
@@ -45,7 +54,7 @@ This document records the current repository evidence and implementation order. 
 - A provider-neutral async trait is now the runtime boundary. The implemented adapter speaks the OpenAI-compatible chat-completions protocol; additional provider protocols and streaming are not yet implemented.
 - Credentials stay server-side. The current adapter validates HTTPS/loopback endpoints, rejects redirects, bounds inputs/outputs, and applies connection/request timeouts.
 - The runtime reports provider readiness and returns explicit unavailable/error responses rather than fabricating model output.
-- Remaining: provider-specific adapters, streaming, cancellation across provider HTTP requests, stronger API-level failure-injection tests, and a clearly identified offline fallback.
+- Remaining: additional provider-specific adapters, streaming, cancellation across provider HTTP requests, stronger API-level failure-injection tests, and a clearly identified offline fallback.
 
 **Exit criteria:** each adapter has contract tests, live UI round-trips are tested against a local fixture provider, and unavailable/invalid/timeout states remain truthful.
 
